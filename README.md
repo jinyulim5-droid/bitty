@@ -1,42 +1,58 @@
-# Bolt: a kid-friendly AI explainer
+# Bitty
 
-A chatbot for ages 7 to 12 that teaches what AI is and what it isn't.
+A classroom AI helper for children **ages 3 to 5**, used together with a grown-up. Bitty teaches what AI is and isn't, and helps children practice getting along with each other.
 
-```
-bolt-ai/
-  server.py          holds the API key and Bolt's rules, talks to Claude
-  static/index.html  the page kids see (chat, starter questions, "AI or not?" game)
-  requirements.txt   Python packages
-  .env.example       copy to .env and put your key in it
-  .gitignore         keeps .env (your key) out of git
-```
+Bitty is part of **Young Minds & Machines**, a proposed pre-K curriculum on AI and relationships. It is a prototype and has not yet been tested in classrooms.
 
-## Run it (VS Code)
+**Try it:** https://claude.ai/artifact/FqGqmNG5C1ZYb8JHbnqSRc
 
-1. Open the `bolt-ai` folder in VS Code (File > Open Folder).
-2. Open the terminal (Terminal > New Terminal) and make a virtual environment:
+## What children can do
+
+| Activity | What it teaches |
+| --- | --- |
+| Ask Bitty | AI is a computer program. It is not alive, has no feelings, and can be wrong. |
+| Alive or not? | How to tell living things from machines |
+| Teach Bitty | Computers learn from examples that people show them |
+| Catch the mistake | Computers can sound sure and still be wrong, so check with a grown-up |
+| Friend problems | Four steps: calm down, say how you feel, think of ideas, try one |
+| Tech choices | When to use technology, when to stop, and when to ask a grown-up |
+
+Everything is available in English and Spanish.
+
+## How Bitty keeps people first
+
+- A grown-up starts each session and chooses 5, 10, or 15 minutes. Bitty says goodbye when time is up.
+- After every four questions, Bitty pauses so children can talk with a friend.
+- Bitty says it is a computer and never claims to be a friend.
+- Bitty never asks for names or contact details, and this app does not save chats.
+- If a child says something worrying, Bitty tells them to talk to their teacher and shows the teacher an alert.
+
+## Run it on your computer
+
+You need Python 3.10 or later. An API key is optional: without one, every activity works and Bitty uses its built-in answers.
+
+1. Open this folder in a terminal.
+2. Make a virtual environment:
    - Mac/Linux: `python3 -m venv .venv` then `source .venv/bin/activate`
    - Windows: `python -m venv .venv` then `.venv\Scripts\activate`
-3. Install packages: `pip install -r requirements.txt`
-4. Copy `.env.example` to a new file named `.env` and replace `paste-your-key-here` with your API key.
+3. Install the packages: `pip install -r requirements.txt`
+4. For live AI answers, copy `.env.example` to a new file named `.env` and replace `paste-your-key-here` with your Anthropic API key.
 5. Start the server: `python server.py`
-6. Open http://localhost:5000 in your browser. The chat header should say "Live chat".
+6. Open http://localhost:5000
 
-Stop the server with Ctrl+C.
+Stop the server with Ctrl+C. The Talk button and Bitty's voice work only in the claude.ai version.
 
-## Things you can change in server.py
+## Files
 
-- `SYSTEM`: Bolt's personality and safety rules.
-- `MODEL`: which Claude model answers.
-- `PER_MINUTE`: how many questions one computer can send per minute (keeps costs down).
-- `MAX_CHARS`: the longest question a child can type.
+| File | What it does |
+| --- | --- |
+| `static/index.html` | The page children see, with all the activities. The same file runs on claude.ai. |
+| `server.py` | Holds the API key and Bitty's rules, and talks to Claude |
+| `requirements.txt` | Python packages |
+| `.env.example` | Template for your own `.env` file |
 
 ## Safety notes
 
-- Never put the key in `index.html` or commit `.env` to GitHub.
-- The page blocks messages that look like an address, phone number, email or school name before they are sent.
-- AI answers can still be wrong. Test Bolt with tricky questions before kids use it, and have an adult nearby for younger children.
-
-## The claude.ai version
-
-`claude-artifact/index.html` is the first version, made to run as a claude.ai artifact. It asks Claude through claude.ai instead of through `server.py`, so outside claude.ai it only gives the ready-made answers.
+- Never put the API key in `index.html` or commit `.env` to GitHub.
+- With live answers on, children's questions are sent to Anthropic to get a reply. A grown-up should make sure children don't share personal information.
+- AI answers can be wrong. Keep a grown-up with the children the whole time, and test Bitty before using it in a classroom.

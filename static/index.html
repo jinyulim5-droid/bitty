@@ -3,256 +3,687 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ask Bolt about AI</title>
-<meta name="claude:search" content="A kid-friendly chatbot where a cartoon robot named Bolt explains what artificial intelligence is and what it is not, in short, simple answers. Children type questions or tap starter questions, then play an 'AI or not?' sorting game. Bright sky-blue and sunflower colours with a big friendly robot. Also called an AI literacy tutor or kids' AI explainer.">
+<title>Bitty the robot</title>
+<meta name="claude:search" content="A preschool classroom AI helper where a cartoon robot named Bitty teaches children ages 3 to 5 what AI is and isn't, in English or Spanish, with a grown-up running a timed session. A welcome page sets language, age, color and time. Children ask questions by voice or buttons, sort living things, teach and trick Bitty, catch its mistakes, practice steps for friend problems, and judge technology choices. It looks like a bright picture-book page with a big robot. Also called an AI literacy chatbot or kids' robot tutor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&family=Lexend:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE children: cheerful, warm, very clear, short sentences
-   IDEA a friendly robot's science-club desk: chat bubbles plus sorting cards
-   PICTURE Bolt the robot beside the live chat; the chat itself is the main thing
-   COLOUR sky blue field, sunflower support, coral accent; navy ink; night navy
-   TYPE Baloo 2 display + Nunito text
-   LAYOUT laptop: blue band with Bolt + title, chat (2/3) beside starters and game (1/3); phone: title, chat, then extras */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1838);--ink:light-dark(#16224f,#eef2ff);--sky:light-dark(#3d9bff,#1f4fb8);--sun:#ffd23f;--coral:#ff5d73;--card:light-dark(#f2f7ff,#18245a);--line:light-dark(#cfe0ff,#2c3c80);--me:light-dark(#ffe58f,#5b4a10);--bot:light-dark(#ffffff,#1d2c6b);--muted:light-dark(#4a5785,#b8c3ee)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe27a,#132a3e);--card:light-dark(#fff8dc,#1d3a52);--ink:light-dark(#12355b,#fdf3cf);--soft:light-dark(#4b6584,#b9c7d6);--coral:light-dark(#e2523f,#ff8a7a);--teal:light-dark(#1b7f7f,#5cc8c0);--line:light-dark(#e9c95a,#2d4f6c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance}
-h2{font-size:24px;font-weight:800}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.top{background:var(--sky);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;padding-bottom:0}
-.top p{margin:8px 0 0;font-size:18px;max-width:34em}
-.bolt{width:clamp(110px,16vw,190px);height:auto;display:block;align-self:end}
-.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
-.chat{background:var(--card);border:2px solid var(--line);border-radius:24px;display:flex;flex-direction:column;height:min(640px,78svh)}
-.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid var(--line);flex-wrap:wrap}
-.chead small{color:var(--muted);font-size:14px}
-.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:85%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.bot{background:var(--bot);border:2px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
-.msg.me{background:var(--me);border-bottom-right-radius:6px;align-self:flex-end}
-.msg.note{align-self:center;background:transparent;color:var(--muted);font-size:14px;padding:0;text-align:center}
-.msg.warn{align-self:stretch;max-width:none;background:color-mix(in srgb,var(--coral) 18%,var(--bg));border:2px solid var(--coral);font-size:16px}
-.who{display:block;font:800 13px Nunito,sans-serif;color:var(--muted);margin-bottom:2px}
-form{display:flex;gap:8px;padding:12px;border-top:2px solid var(--line)}
-input[type=text]{flex:1;font:16px Nunito,sans-serif;padding:12px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;color:#16224f;background:var(--sun)}
-button:hover{filter:brightness(1.05)}button:active{transform:translateY(1px)}
-button:disabled{opacity:.5;cursor:default}
-.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:14px;padding:6px 14px}
-.side{display:grid;gap:24px}
-.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700;text-align:left;border-radius:16px;font-size:15px}
-.chips button:hover{border-color:var(--sky)}
-.game .thing{font:800 22px "Baloo 2",sans-serif;text-align:center;background:var(--bg);border:2px dashed var(--line);border-radius:18px;padding:18px 12px;margin:12px 0;min-height:86px;display:grid;place-items:center}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick .no{background:var(--coral);color:#fff}
-.fb{margin:10px 0 0;font-size:16px;min-height:3em}
-.score{color:var(--muted);font-size:14px}
-.facts{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.facts ul{margin:10px 0 0;padding-left:1.2em}.facts li{margin:6px 0}
-.is{border-top:8px solid var(--sky)}.isnt{border-top:8px solid var(--coral)}
-.grown{max-width:1240px;margin:0 auto;font-size:15px;color:var(--muted)}
-.grown a{color:inherit}
-.dots span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
-.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
-@keyframes b{50%{transform:translateY(-5px)}}
-@keyframes wave{50%{transform:rotate(-14deg)}}
-.arm{transform-origin:150px 128px;animation:wave 2.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.arm,.dots span{animation:none}}
-@media(max-width:820px){.wrap,.facts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto}.top .bolt{order:2}.top p{font-size:16px}.chat{height:72svh}.msg{max-width:92%}}
+:root{--disp:"Baloo 2",Nunito,sans-serif;--k:1;--shell:#9fd8e6}
+:root[data-font=andika]{--disp:Andika,Nunito,sans-serif}:root[data-font=lexend]{--disp:Lexend,Nunito,sans-serif}:root[data-font=atkinson]{--disp:"Atkinson Hyperlegible",Nunito,sans-serif}
+:root[data-size=s]{--k:.85}:root[data-size=l]{--k:1.2}
+h1,h2,h3,.say,.big,.nm,.quote{font-family:var(--disp);line-height:1.25}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:10px 20px;color:inherit;background:var(--card);font-weight:700;box-shadow:0 4px 0 var(--line)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+button[aria-pressed=true],button.on{background:var(--teal);color:#fff;box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--coral);color:#fff;box-shadow:none}
+.note{font-size:14px;color:var(--soft);margin:4px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;padding:18px max(5vw,16px) 0}
+.top h1{margin:0;font-size:clamp(32px,4vw,44px);font-weight:800}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{min-height:44px;padding:8px 14px;font-size:15px}
+.pill{background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px max(5vw,16px) 0}
+
+.stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(16px,3vw,40px);align-items:start;padding:clamp(16px,3vw,32px) max(5vw,16px)}
+.bot{width:100%;max-width:340px;justify-self:center;position:sticky;top:12px}
+.bot svg{width:100%;height:auto;display:block}
+body.talking .bot svg{animation:bob .6s ease-in-out infinite alternate}
+body.talking .mouth{animation:talk .25s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+@keyframes talk{to{transform:scaleY(.35)}}
+.mouth{transform-origin:150px 164px;transform-box:view-box}
+.right{display:flex;flex-direction:column;gap:16px}
+.bubble{background:var(--card);border-radius:28px;padding:18px 22px;box-shadow:0 6px 0 var(--line)}
+.say{font-size:calc(var(--k) * clamp(18px,1.9vw,23px));font-weight:600;margin:0;white-space:pre-line}
+.lock{background:var(--coral);color:#fff;border-radius:18px;padding:12px 18px;font-weight:700;margin:0}
+.lock.flash{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#act.off{opacity:.55}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.bot{max-width:190px;position:static}}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row input{flex:1 1 220px;font:inherit;font-size:17px;min-height:52px;border-radius:999px;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:0 20px}
+.mic{background:var(--teal);color:#fff;box-shadow:none;min-width:110px}
+.mic.on{background:var(--coral)}
+.log{display:flex;flex-direction:column;gap:10px;max-height:min(45vh,380px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px 4px;margin-bottom:12px;-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.log:empty{display:none}
+.msg{flex:none;border-radius:20px;padding:8px 16px;max-width:85%;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.msg.kid{align-self:flex-end;background:var(--teal);color:#fff;font-weight:700}
+.msg.bot{align-self:flex-start;background:var(--card);color:var(--soft);white-space:pre-line}
+.msg.now{color:var(--ink);font-family:var(--disp);font-weight:600;font-size:calc(var(--k) * clamp(18px,1.9vw,23px));line-height:1.3;padding:14px 20px}
+.bubble.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.panel{background:var(--card);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.panel h3{margin:0;font-size:26px}
+.panel p{margin:0}
+.big{font-size:calc(var(--k) * clamp(18px,2vw,24px));font-weight:700;margin:0;white-space:pre-line}
+
+.card{background:var(--card);border-radius:24px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 var(--line)}
+.pic{font-size:clamp(72px,12vw,120px);line-height:1}
+.nm{font-size:calc(var(--k) * 22px);font-weight:700}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.duo button{min-height:64px;font-size:20px}
+.yes{background:var(--teal);color:#fff;box-shadow:none}
+.no{background:var(--coral);color:#fff;box-shadow:none}
+.piles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.pile{border:3px dashed var(--line);border-radius:20px;padding:10px 14px;min-height:80px}
+.pile h4{margin:0 0 4px;font-size:16px}
+.pile div{font-size:34px;letter-spacing:4px;overflow-wrap:anywhere}
+
+.fruits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;width:100%}
+.fruit{width:92px;height:92px}
+.fruit.lg{width:150px;height:150px}
+.fruits .card button{min-height:44px;padding:6px 12px;font-size:15px;width:100%}
+.learned{display:flex;flex-wrap:wrap;gap:8px}
+.learned span{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:999px;padding:2px 12px 2px 4px;font-size:14px;font-weight:700}
+.learned svg{width:36px;height:36px}
+
+.steps{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.steps span{flex:1 1 120px;border-radius:999px;padding:6px 12px;background:var(--bg);font-weight:700;font-size:15px;text-align:center}
+.steps span.on{background:var(--teal);color:#fff}
+.steps span.past{background:var(--line)}
+.breath{width:110px;height:110px;border-radius:50%;background:var(--teal);opacity:.85;margin:8px auto;animation:br 4s ease-in-out 6 alternate}
+@keyframes br{from{transform:scale(.6)}to{transform:scale(1.15)}}
+.quote{font-size:calc(var(--k) * clamp(18px,2vw,23px));font-weight:700;color:var(--teal);margin:0;white-space:pre-line}
+.textopts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(5vw,16px) 0;font-size:15px;font-weight:700}
+.textopts span{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.textopts button{min-height:44px;padding:6px 14px;font-size:15px}
+#fonts button{font-weight:600}
+.ideas{display:flex;flex-direction:column;gap:10px;width:100%}
+.ideas button{text-align:left;border-radius:20px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;width:100%}
+.scen button{border-radius:20px;text-align:left;min-height:64px}
+
+.grown{background:var(--card);padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.grown h2{font-size:30px;margin:0 0 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;max-width:1240px}
+.cols h3{margin:0 0 6px;font-size:19px}
+.prompt{font-size:21px;font-weight:700;color:var(--teal);margin:0}
+.facts{margin:0;padding-left:22px}
+.facts li{margin:4px 0}
+.alert{background:var(--coral);color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:1240px}
+.alert p{margin:0;flex:1 1 260px;font-weight:700}
+.alert button{background:#fff;color:#12355b;box-shadow:none}
+
+#welcome{display:none}
+body.welcoming>*{display:none!important}
+body.welcoming>#welcome{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(16px,4vw,48px);align-items:center;min-height:100vh;max-width:1240px;margin:auto;padding:24px max(5vw,16px)}
+#wbot{width:100%;max-width:320px;justify-self:center}
+#wbot svg{width:100%;height:auto;display:block}
+.wcard{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,34px);box-shadow:0 6px 0 var(--line)}
+.wcard h1{margin:0 0 8px;font-size:clamp(32px,4vw,44px);font-weight:800;line-height:1.1}
+.wcard ul{margin:0;padding-left:22px;font-size:18px}
+.wcard h2{font-size:18px;margin:18px 0 8px}
+.wcard .chips button{background:var(--bg);min-width:56px}
+.wcard .chips button[aria-pressed=true]{background:var(--teal)}
+#wcolor button{width:52px;min-width:52px;height:52px;padding:0;background:var(--c);box-shadow:none;border:4px solid transparent}
+#wcolor button[aria-pressed=true]{background:var(--c);border-color:var(--ink)}
+#wgo{margin-top:22px;font-size:20px;min-height:58px;padding:12px 30px}
+@media(max-width:700px){body.welcoming>#welcome{grid-template-columns:minmax(0,1fr)}#wbot{max-width:150px}}
 </style>
 </head>
 <body>
-<header class="band top">
-  <svg class="bolt" viewBox="0 0 200 210" role="img" aria-label="Bolt, a friendly cartoon robot, waving">
-    <ellipse cx="100" cy="206" rx="70" ry="6" fill="#000" opacity=".15"/>
-    <line x1="100" y1="22" x2="100" y2="46" stroke="#16224f" stroke-width="6"/>
-    <circle cx="100" cy="18" r="10" fill="#ff5d73"/><circle cx="96" cy="14" r="3" fill="#fff" opacity=".7"/>
-    <rect x="44" y="44" width="112" height="84" rx="26" fill="#ffd23f"/>
-    <rect x="44" y="96" width="112" height="32" rx="16" fill="#e8b81f"/>
-    <rect x="58" y="58" width="84" height="52" rx="18" fill="#16224f"/>
-    <circle cx="82" cy="82" r="9" fill="#7fe3ff"/><circle cx="118" cy="82" r="9" fill="#7fe3ff"/>
-    <circle cx="85" cy="79" r="3" fill="#fff"/><circle cx="121" cy="79" r="3" fill="#fff"/>
-    <path d="M86 98q14 10 28 0" stroke="#7fe3ff" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="34" y="74" width="12" height="26" rx="6" fill="#ff5d73"/><rect x="154" y="74" width="12" height="26" rx="6" fill="#ff5d73"/>
-    <rect x="60" y="134" width="80" height="62" rx="20" fill="#ffd23f"/>
-    <rect x="60" y="170" width="80" height="26" rx="13" fill="#e8b81f"/>
-    <circle cx="100" cy="158" r="12" fill="#fff"/><path d="M100 150l-5 9h7l-4 8" stroke="#ff5d73" stroke-width="3" fill="none" stroke-linejoin="round"/>
-    <rect x="34" y="138" width="28" height="14" rx="7" fill="#e8b81f"/>
-    <g class="arm"><rect x="138" y="118" width="14" height="40" rx="7" fill="#e8b81f" transform="rotate(-30 145 138)"/><circle cx="170" cy="112" r="11" fill="#ff5d73"/></g>
-  </svg>
-  <div style="padding-bottom:24px">
-    <h1>Ask Bolt about AI</h1>
-    <p>Bolt is a computer program, not a person. Ask how AI works, what it can do, and what it can't!</p>
-  </div>
-</header>
-
-<main class="band">
-  <div class="wrap">
-    <section class="chat" aria-label="Chat with Bolt">
-      <div class="chead"><h2>Chat</h2><small id="mode">Starting up…</small><button class="ghost" id="reset" type="button">Start over</button></div>
-      <div class="log" id="log" aria-live="polite"></div>
-      <form id="f">
-        <label for="q" class="sr" style="position:absolute;left:-9999px">Your question</label>
-        <input type="text" id="q" maxlength="300" autocomplete="off" placeholder="Type a question for Bolt…">
-        <button id="send" type="submit">Send</button>
-      </form>
-    </section>
-
-    <aside class="side">
-      <div class="panel">
-        <h2>Try asking</h2>
-        <div class="chips" id="chips"></div>
-      </div>
-      <div class="panel game" aria-live="polite">
-        <h2>AI or not?</h2>
-        <div class="thing" id="thing"></div>
-        <div class="pick"><button id="yes" type="button">AI</button><button id="no" class="no" type="button">Not AI</button></div>
-        <p class="fb" id="fb">Does it learn from lots of examples, or just follow fixed steps?</p>
-        <div class="score" id="score"></div>
-      </div>
-    </aside>
-  </div>
-</main>
-
-<section class="band" style="padding-top:0">
-  <div class="facts">
-    <div class="panel is"><h2>AI is…</h2><ul>
-      <li>A computer program made by people.</li>
-      <li>Good at finding patterns after seeing lots and lots of examples.</li>
-      <li>A guesser: it picks the answer that seems most likely.</li>
-      <li>A tool that can help with words, pictures, maps and games.</li>
-    </ul></div>
-    <div class="panel isnt"><h2>AI is not…</h2><ul>
-      <li>Alive. It doesn't eat, sleep, feel happy or feel sad.</li>
-      <li>Always right. It can make mistakes and still sound sure.</li>
-      <li>Your secret-keeper. Never share your name, address or school.</li>
-      <li>A grown-up. Big questions go to a person you trust.</li>
-    </ul></div>
+<script>try{if(!localStorage.getItem('bitty-welcomed'))document.body.classList.add('welcoming')}catch(e){document.body.classList.add('welcoming')}</script>
+<section id="welcome" aria-label="Welcome">
+  <div id="wbot" aria-hidden="true"></div>
+  <div class="wcard">
+    <h1 data-u="wHi">Hi! I'm Bitty.</h1>
+    <ul id="wfacts"></ul>
+    <h2 data-u="wLang">Language</h2>
+    <div class="chips" id="wlang"><button data-v="en">English</button><button data-v="es">Español</button></div>
+    <h2 data-u="wAge">Who is here today?</h2>
+    <div class="chips" id="wage"><button data-v="0" data-u="wGroup">A group</button><button data-v="3" data-u="wA3">Age 3</button><button data-v="4" data-u="wA4">Age 4</button><button data-v="5" data-u="wA5">Age 5</button></div>
+    <h2 data-u="wColor">Pick a color for Bitty</h2>
+    <div class="chips" id="wcolor"></div>
+    <h2 data-u="wTime">How long will we talk?</h2>
+    <div class="chips" id="wmins"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button></div>
+    <button class="go" id="wgo" data-u="wGo">Meet Bitty</button>
+    <p class="note" data-u="wNote">A grown-up helps with this page and stays for the whole session.</p>
   </div>
 </section>
 
-<footer class="band" style="padding-top:0">
-  <p class="grown"><strong>For grown-ups:</strong> Bolt's lessons follow the "Five Big Ideas in AI" from the AI4K12 initiative (Touretzky et al., AAAI 2019) and the AI literacy competencies in Long &amp; Magerko (CHI 2020): perception, representation, learning, natural interaction and societal impact. Answers come from a Claude model that the server tells to keep replies short, kind and age-appropriate, but it can still be wrong. Please chat alongside younger children. This page and its server save nothing that is typed.</p>
-</footer>
+<header class="top">
+  <div>
+    <h1>Bitty the robot</h1>
+    <p class="note" data-u="sub">A classroom helper for learning what AI is and isn't. Use with a grown-up. Chats are not saved.</p>
+  </div>
+  <div class="ctl" aria-label="Session controls">
+    <button id="en" aria-pressed="true">English</button>
+    <button id="es" aria-pressed="false">Español</button>
+    <span id="mins" class="ctl"><button data-m="5">5 min</button><button data-m="10" class="on">10 min</button><button data-m="15">15 min</button></span>
+    <button id="start" class="go">Start session</button>
+    <button id="newKid" data-u="newKid">New child</button>
+    <button id="spk" hidden aria-pressed="true">Voice on</button>
+    <span class="pill" id="clock" aria-live="polite">Not started</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Activities">
+  <button data-t="ask" data-u="t_ask">Ask Bitty</button>
+  <button data-t="alive" data-u="t_alive">Alive or not?</button>
+  <button data-t="teach" data-u="t_teach">Teach Bitty</button>
+  <button data-t="oops" data-u="t_oops">Catch the mistake</button>
+  <button data-t="friends" data-u="t_friends">Friend problems</button>
+  <button data-t="tech" data-u="t_tech">Tech choices</button>
+</nav>
+<div class="textopts" aria-label="Text options">
+  <span id="fonts"><span data-u="fontL">Font:</span><button data-f="baloo" style="font-family:'Baloo 2'" data-u="f_baloo">Playful</button><button data-f="andika" style="font-family:Andika" data-u="f_andika">Early reader</button><button data-f="lexend" style="font-family:Lexend" data-u="f_lexend">Easy to read</button><button data-f="atkinson" style="font-family:'Atkinson Hyperlegible'" data-u="f_atkinson">Clear</button></span>
+  <span id="sizes"><span data-u="sizeL">Size:</span><button data-s="s" data-u="s_s">Smaller</button><button data-s="m" data-u="s_m">Medium</button><button data-s="l" data-u="s_l">Larger</button></span>
+</div>
+
+<main class="stage">
+  <div class="bot" aria-hidden="true">
+    <svg viewBox="0 0 300 330">
+      <ellipse cx="150" cy="318" rx="95" ry="10" fill="#000" opacity=".12"/>
+      <line x1="150" y1="40" x2="150" y2="70" stroke="#12355b" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="150" cy="32" r="14" fill="#ff6b5b"/><circle cx="145" cy="27" r="4" fill="#fff" opacity=".7"/>
+      <rect x="40" y="70" width="220" height="150" rx="34" fill="var(--shell)" stroke="#12355b" stroke-width="8"/>
+      <rect x="66" y="94" width="168" height="102" rx="22" fill="#12355b"/>
+      <circle cx="118" cy="132" r="12" fill="#7cf2d0"/><circle cx="182" cy="132" r="12" fill="#7cf2d0"/>
+      <rect class="mouth" x="124" y="158" width="52" height="12" rx="6" fill="#7cf2d0"/>
+      <circle cx="54" cy="145" r="6" fill="#12355b"/><circle cx="246" cy="145" r="6" fill="#12355b"/>
+      <rect x="78" y="230" width="144" height="76" rx="20" fill="#ffd23f" stroke="#12355b" stroke-width="8"/>
+      <circle cx="122" cy="262" r="9" fill="#ff6b5b"/><circle cx="150" cy="262" r="9" fill="#1f8a8a"/><circle cx="178" cy="262" r="9" fill="#12355b"/>
+      <rect x="28" y="240" width="40" height="18" rx="9" fill="var(--shell)" stroke="#12355b" stroke-width="6"/>
+      <rect x="232" y="240" width="40" height="18" rx="9" fill="var(--shell)" stroke="#12355b" stroke-width="6"/>
+      <rect x="128" y="218" width="44" height="16" fill="#12355b"/>
+    </svg>
+  </div>
+  <div class="right">
+    <div class="bubble"><p class="say" id="say" aria-live="polite"></p></div>
+    <p class="lock" id="lock" data-u="locked">Grown-up: choose a time, then press Start session.</p>
+    <div id="act" class="off"></div>
+  </div>
+</main>
+
+<section class="grown" aria-label="Grown-up corner">
+  <div class="alert" id="alert" hidden role="alert"><p data-u="alertT">A child may have shared something important.</p><button id="alertX" data-u="alertX">Dismiss</button></div>
+  <h2 data-u="gc">Grown-up corner</h2>
+  <div class="cols">
+    <div><h3 data-u="gTalk">Talk about it together</h3><p class="prompt" id="prompt">Ask the children: "Is Bitty alive? How can we tell?"</p></div>
+    <div><h3 data-u="gFacts">Bitty's true facts</h3><ul class="facts" id="facts"></ul></div>
+    <div><h3 data-u="gFirst">How Bitty keeps people first</h3><ul class="facts" id="first"></ul></div>
+  </div>
+</section>
 
 <script>
 {
-const $=id=>document.getElementById(id);
-const log=$('log'),q=$('q'),send=$('send'),mode=$('mode');
+const $=s=>document.querySelector(s);
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Bolt's rules live in server.py, where kids can't see or change them.
-
-const STARTERS=["What is AI, really?","How does AI learn?","Are you alive?","Can AI make mistakes?","Do you have feelings?","Is a calculator AI?","Can AI be unfair?","Should I tell AI my address?"];
-
-// Offline answers, used only when the live chat is unavailable
-const CANNED={
- "What is AI, really?":"AI stands for artificial intelligence. It's a computer program that people build to spot patterns and make good guesses, like guessing which word comes next in a sentence. It's clever at some tasks, but it isn't a brain. What's one thing you think AI is good at?",
- "How does AI learn?":"AI learns by looking at tons of examples. Show it thousands of cat pictures and it starts to notice cat patterns: pointy ears, whiskers, fur. It doesn't understand cats like you do; it just gets very good at matching patterns. What would you show an AI to teach it about dogs?",
- "Are you alive?":"Nope! I'm a computer program. I don't eat, sleep, grow or breathe, and when the computer is off, I'm not anywhere at all. Can you name three things that living things do?",
- "Can AI make mistakes?":"Yes, lots! AI makes guesses, and sometimes it guesses wrong while sounding totally sure. That's why it's smart to check important answers in a book or with a grown-up. How could you double-check something an AI told you?",
- "Do you have feelings?":"No. I can use friendly words because people built me to talk that way, but I don't feel happy, sad or excited inside. Only living things like you have real feelings. How can you tell when a friend is happy?",
- "Is a calculator AI?":"Not really! A calculator follows exact rules that people wrote, so 2 + 2 is always 4. AI learns patterns from examples and makes guesses instead. Can you think of another machine that just follows fixed rules?",
- "Can AI be unfair?":"It can. If the examples an AI learned from were unfair or left some people out, the AI can copy that unfairness. That's why people need to check AI carefully and fix it. Why do you think it matters who is in the examples?",
- "Should I tell AI my address?":"Please don't! Never share your address, full name, school, phone number or passwords with AI or anyone online. If something asks for that, tell a grown-up you trust. What's one fun thing about you that's safe to share instead?"
+/* ---------- words: [English, Spanish] ---------- */
+const U={
+ sub:["A classroom helper for learning what AI is and isn't. Use with a grown-up. Chats are not saved.","Un ayudante para aprender qué es y qué no es la IA. Úsalo con un adulto. Las conversaciones no se guardan."],
+ notStarted:["Not started","Sin empezar"],left:[" left"," restantes"],play:["Time to play!","¡A jugar!"],
+ wHi:["Hi! I'm Bitty.","¡Hola! Soy Bitty."],wLang:["Language","Idioma"],wAge:["Who is here today?","¿Quién está aquí hoy?"],wGroup:["A group","Un grupo"],wA3:["Age 3","3 años"],wA4:["Age 4","4 años"],wA5:["Age 5","5 años"],
+ wColor:["Pick a color for Bitty","Elige un color para Bitty"],wTime:["How long will we talk?","¿Cuánto tiempo vamos a hablar?"],wGo:["Meet Bitty","Conocer a Bitty"],wNote:["A grown-up helps with this page and stays for the whole session.","Un adulto ayuda con esta página y se queda durante toda la sesión."],newKid:["New child","Otro niño o niña"],
+ fontL:["Font:","Letra:"],f_baloo:["Playful","Divertida"],f_andika:["Early reader","Primeras lecturas"],f_lexend:["Easy to read","Fácil de leer"],f_atkinson:["Clear","Clara"],sizeL:["Size:","Tamaño:"],s_s:["Smaller","Más pequeña"],s_m:["Medium","Mediana"],s_l:["Larger","Más grande"],
+ start:["Start session","Empezar"],restart:["Restart","Reiniciar"],again:["Start again","Empezar otra vez"],
+ t_ask:["Ask Bitty","Pregúntale a Bitty"],t_alive:["Alive or not?","¿Vivo o no?"],t_teach:["Teach Bitty","Enséñale a Bitty"],t_oops:["Catch the mistake","Encuentra el error"],t_friends:["Friend problems","Problemas entre amigos"],t_tech:["Tech choices","Decisiones con tecnología"],
+ locked:["Grown-up: choose a time, then press Start session.","Adulto: elija el tiempo y apriete Empezar."],
+ hi:["Hi! I'm Bitty. I'm a robot, which means I'm a computer. I'm not alive, and I can make mistakes. Ask me anything!","¡Hola! Soy Bitty. Soy un robot, o sea, una computadora. No estoy vivo y puedo equivocarme. ¡Pregúntame lo que quieras!"],
+ hiP:["Is Bitty alive? How can we tell?","¿Bitty está vivo? ¿Cómo lo sabemos?"],
+ bye:["That's all for today! Now let's go play with our friends. Bye-bye!","¡Eso es todo por hoy! Ahora vamos a jugar con nuestros amigos. ¡Adiós!"],
+ byeP:["What did we learn about robots today? What did we learn about friends?","¿Qué aprendimos hoy sobre los robots? ¿Y sobre los amigos?"],
+ ph:["Type a question, or tap Talk","Escribe una pregunta o aprieta Hablar"],askB:["Ask","Preguntar"],talk:["Talk","Hablar"],done:["Done","Listo"],von:["Voice on","Voz sí"],voff:["Voice off","Voz no"],
+ think:["Hmm, let me think...","Mmm, déjame pensar..."],
+ rest:["Beep! I need a little rest. Let's try again in a minute.","¡Bip! Necesito descansar un poquito. Probemos en un minuto."],
+ restP:["While Bitty rests: what question should we ask next?","Mientras Bitty descansa: ¿qué pregunta haremos después?"],
+ safe:["Thank you for telling me. That sounds important. Please tell your teacher right now. Grown-ups can help you.","Gracias por decírmelo. Eso suena importante. Por favor, díselo a tu maestra o maestro ahora mismo. Los adultos pueden ayudarte."],
+ safeP:["(Grown-up) Check in with this child privately.","(Adulto) Hable con este niño en privado."],
+ brk:["Friend break!","¡Pausa con amigos!"],
+ brkT:["Bitty is taking a break. Turn to the friend next to you and ask:","Bitty toma un descanso. Voltéate hacia el amigo que tienes al lado y pregúntale:"],
+ brkB:["Back to Bitty","Volver con Bitty"],
+ askIntro:["Ask me a question! Tap a button, type, or press Talk.","¡Hazme una pregunta! Toca un botón, escribe o aprieta Hablar."],
+ aliveIntro:["Let's sort! Is it alive, or not alive? Living things eat or drink, and they grow.","¡A ordenar! ¿Está vivo o no? Los seres vivos comen o beben, y crecen."],
+ aliveP:["How do we know something is alive?","¿Cómo sabemos si algo está vivo?"],
+ aliveQ:["Is it alive?","¿Está vivo?"],yes:["Alive","Vivo"],no:["Not alive","No vivo"],
+ right:["Yes! ","¡Sí! "],hmm:["Let's think again. ","Pensemos otra vez. "],
+ next:["Next","Siguiente"],playAgain:["Play again","Jugar otra vez"],
+ aliveDone:["All sorted! What else in our room is alive? What is not alive?","¡Todo ordenado! ¿Qué más en nuestro salón está vivo? ¿Qué no está vivo?"],
+ teachIntro:["Computers learn from examples that people show them. Teach me apples and bananas! Tap the right name for each fruit.","Las computadoras aprenden de ejemplos que les muestran las personas. ¡Enséñame manzanas y plátanos! Toca el nombre correcto de cada fruta."],
+ teachP:["Who teaches a computer? What happens if we teach it the wrong thing?","¿Quién le enseña a una computadora? ¿Qué pasa si le enseñamos algo equivocado?"],
+ learned:["What Bitty learned","Lo que aprendió Bitty"],testB:["Test Bitty","Probar a Bitty"],need:["Teach Bitty all four fruits first.","Primero enséñale a Bitty las cuatro frutas."],
+ wasRight:["Bitty was right","Bitty acertó"],wasWrong:["Bitty was wrong","Bitty se equivocó"],fix:["Teach Bitty: it's ","Enséñale a Bitty: es "],tryNext:["Try another fruit","Probar otra fruta"],reset:["Start over","Empezar de nuevo"],
+ rightSay:["I guessed right this time! But I'm still just guessing, so I can make mistakes.","¡Esta vez adiviné bien! Pero solo estoy adivinando, así que puedo equivocarme."],
+ wrongSay:["Oops! I made a mistake. I only know what people teach me. Can you teach me the right answer?","¡Ups! Me equivoqué. Solo sé lo que las personas me enseñan. ¿Me enseñas la respuesta correcta?"],
+ wrongP:["Why did Bitty get it wrong? What did we forget to show Bitty?","¿Por qué se equivocó Bitty? ¿Qué nos faltó mostrarle?"],
+ fixedSay:["Thank you! Now I have a new example to learn from.","¡Gracias! Ahora tengo un ejemplo nuevo para aprender."],
+ testDone:["You tested me with every fruit! Remember: computers learn from what people show them.","¡Me probaron con todas las frutas! Recuerden: las computadoras aprenden de lo que les muestran las personas."],
+ newOne:["Hmm, this one is new to me. I'll guess it's ","Mmm, esta fruta es nueva para mí. Voy a adivinar que es "],
+ oopsIntro:["Computers can say things that sound sure but are wrong. Listen carefully. Is Bitty right?","Las computadoras pueden decir cosas muy seguras que están mal. Escucha bien. ¿Bitty tiene razón?"],
+ oopsP:["How can we check if a computer is right?","¿Cómo podemos revisar si una computadora tiene razón?"],
+ tr:["That's right","Es correcto"],wr:["Oops, that's wrong!","¡Ups, eso está mal!"],hear:["Hear it again","Escuchar otra vez"],
+ caught:["You caught my mistake! Computers can be wrong, so we check with a grown-up or a book.","¡Encontraste mi error! Las computadoras pueden equivocarse, por eso revisamos con un adulto o un libro."],
+ goodTrue:["Yes, that one is true! Good listening.","¡Sí, eso es verdad! Muy bien escuchado."],
+ missed:["Hmm, look again. That one was wrong! Even when I sound sure, I can be wrong.","Mmm, fíjate otra vez. ¡Eso estaba mal! Aunque suene seguro, puedo equivocarme."],
+ missedTrue:["Actually, that one is true! But it's always good to check.","¡En realidad eso es verdad! Pero siempre está bien revisar."],
+ oopsDone:["You're great mistake catchers! When something sounds wrong, ask a grown-up.","¡Son muy buenos encontrando errores! Cuando algo suene raro, pregúntenle a un adulto."],
+ fIntro:["Friends don't always agree, and that's okay! Pick a problem, and let's solve it together in 4 steps.","Los amigos no siempre están de acuerdo, ¡y está bien! Elige un problema y resolvámoslo juntos en 4 pasos."],
+ fP:["What do you do when you and a friend want the same thing?","¿Qué haces cuando tú y un amigo quieren lo mismo?"],
+ breathe:["Smell the flower... blow out the candle. Let's take three big breaths.","Huele la flor... sopla la vela. Respiremos tres veces profundo."],
+ sayIt:["Let's say it together:","Digámoslo juntos:"],pick:["Which idea should we try?","¿Qué idea probamos?"],tryIt:["Let's try it:","Vamos a probar:"],
+ practice:["Now practice it with a real friend. I can't play, but your friend can!","Ahora practíquenlo con un amigo de verdad. ¡Yo no puedo jugar, pero tu amigo sí!"],
+ nextStep:["Next step","Siguiente paso"],other:["Pick another problem","Elegir otro problema"],
+ robotNote:["A robot toy would always say yes. Real friends sometimes say no, and that's how we learn to share.","Un robot de juguete siempre diría que sí. Los amigos de verdad a veces dicen que no, y así aprendemos a compartir."],
+ techIntro:["You're in charge of technology! Listen to each choice. Is it a good choice, or should we think again?","¡Tú mandas a la tecnología! Escucha cada decisión. ¿Es una buena decisión o pensamos otra vez?"],
+ techP:["When should we use technology? When should we stop?","¿Cuándo usamos la tecnología? ¿Cuándo paramos?"],
+ good:["Good choice","Buena decisión"],bad:["Let's think again","Pensemos otra vez"],
+ gotIt:["You got it! ","¡Muy bien! "],lookAgain:["Hmm, let's look again. ","Mmm, miremos otra vez. "],
+ techDone:["Great thinking! You decide when to use technology, and when to stop and play.","¡Muy bien pensado! Tú decides cuándo usar la tecnología y cuándo parar para jugar."],
+ gc:["Grown-up corner","Rincón del adulto"],gTalk:["Talk about it together","Conversen juntos"],gAsk:["Ask the children: ","Pregunte a los niños: "],
+ gFacts:["Bitty's true facts","Datos verdaderos de Bitty"],gFirst:["How Bitty keeps people first","Cómo Bitty pone primero a las personas"],
+ alertT:["A child may have shared something worrying. Check in with them privately, and follow your program's reporting steps if needed.","Es posible que un niño haya contado algo preocupante. Hable con él en privado y siga los pasos de su programa si es necesario."],
+ alertX:["Dismiss","Cerrar"]
 };
-const GENERIC="I can't connect to my thinking part right now, so try one of the questions on the side! Each one has an answer ready.";
+const FACTS=[["I'm a computer program that people made.","Soy un programa de computadora que hicieron las personas."],["I'm not alive, and I don't have feelings.","No estoy vivo y no tengo sentimientos."],["I learned from lots of examples, and I make guesses.","Aprendí de muchos ejemplos y hago adivinanzas."],["I can make mistakes.","Puedo equivocarme."],["Real friends are people.","Los amigos de verdad son personas."],["Grown-ups help us use me.","Los adultos nos ayudan a usarme."]];
+const WFACTS=[["I'm a robot helper, not a person.","Soy un robot que ayuda, no una persona."],["I can make mistakes.","Puedo equivocarme."],["Real friends are people!","¡Los amigos de verdad son personas!"]];
+const COLORS=[["#9fd8e6",["Blue","Azul"]],["#a8e6a1",["Green","Verde"]],["#ffb3c7",["Pink","Rosa"]],["#c9b6ff",["Purple","Morado"]]];
+const FIRST=[["Works only during a grown-up's timed session, then says goodbye","Funciona solo durante una sesión con tiempo que inicia un adulto, y luego se despide"],["Stops for a friend break after every 4 questions","Hace una pausa con amigos cada 4 preguntas"],["Says it is a computer and never claims to be a friend","Dice que es una computadora y nunca dice ser un amigo"],["Never asks for names or contact details; chats are not saved","Nunca pide nombres ni datos de contacto; las conversaciones no se guardan"],["Sends a worried child to a teacher and alerts you here","Envía al niño preocupado con un adulto y le avisa aquí"]];
 
-let history=[];let live=false;let busy=false;let ctrl=null;
+/* Scripted answers: key, button label, answer, discussion prompt */
+const QA={
+ alive:[["Are you alive?","¿Estás vivo?"],["No, I'm not alive. I'm a computer program that people made. I don't eat, sleep, or grow like you do!","No, no estoy vivo. Soy un programa de computadora que hicieron las personas. ¡No como, no duermo y no crezco como tú!"],["What in our room is alive? What is not?","¿Qué cosas de nuestro salón están vivas? ¿Cuáles no?"]],
+ friend:[["Can you be my friend?","¿Puedes ser mi amigo?"],["I can talk with you, but I'm a computer, not a real friend. Real friends can hug you, share, and play tag with you!","Puedo hablar contigo, pero soy una computadora, no un amigo de verdad. ¡Los amigos de verdad te abrazan, comparten y juegan contigo!"],["What can your friends do that a robot can't?","¿Qué pueden hacer tus amigos que un robot no puede?"]],
+ feel:[["Do you have feelings?","¿Tienes sentimientos?"],["No, I don't have feelings. I can say happy words, but I don't feel happy or sad like you do.","No, no tengo sentimientos. Puedo decir palabras alegres, pero no me siento feliz ni triste como tú."],["How can you tell when a friend feels sad? What could you do?","¿Cómo sabes si un amigo está triste? ¿Qué podrías hacer?"]],
+ know:[["How do you know things?","¿Cómo sabes cosas?"],["People showed me lots and lots of words and examples. I learned to guess which words come next. But I don't understand things the way you do.","Las personas me mostraron muchísimas palabras y ejemplos. Aprendí a adivinar qué palabras vienen después. Pero no entiendo las cosas como tú."],["How do YOU learn new things? Who helps you?","¿Cómo aprendes TÚ cosas nuevas? ¿Quién te ayuda?"]],
+ oops:[["Can you make mistakes?","¿Te puedes equivocar?"],["Yes! I make mistakes sometimes, because I'm guessing. If I say something that sounds wrong, ask a grown-up.","¡Sí! A veces me equivoco, porque estoy adivinando. Si digo algo que suena raro, pregúntale a un adulto."],["What should we do if a computer says something silly?","¿Qué hacemos si una computadora dice algo tonto?"]],
+ see:[["Can you see me?","¿Puedes verme?"],["No, I can't see you. I only get your words when you type or press the Talk button.","No, no puedo verte. Solo recibo tus palabras cuando escribes o aprietas el botón Hablar."],["What do you notice on your friends' faces right now?","¿Qué notas en la cara de tus amigos ahora mismo?"]],
+ where:[["Where do you live?","¿Dónde vives?"],["I don't live anywhere, because I'm not alive! I'm a program that runs on computers, and I need electricity to work.","¡No vivo en ningún lado, porque no estoy vivo! Soy un programa que funciona en computadoras y necesito electricidad."],["What does a robot need? What do people need?","¿Qué necesita un robot? ¿Qué necesitan las personas?"]],
+ story:[["Tell me a story","Cuéntame un cuento"],["Once upon a time, a little robot wanted to play tag. But robots can't run! So the children played tag together, and they had so much fun. The end!","Había una vez un robot pequeño que quería jugar a perseguirse con los niños. ¡Pero los robots no pueden correr! Así que los niños jugaron juntos y se divirtieron mucho. ¡Fin!"],["What game will you play with your friends today?","¿A qué jugarás hoy con tus amigos?"]],
+ none:[["",""],["Hmm, I'm not sure. I might be wrong! Let's ask your teacher.","Mmm, no estoy seguro. ¡Puede que me equivoque! Preguntémosle a un adulto."],["Who could help us find out?","¿Quién nos puede ayudar a averiguarlo?"]]
+};
+const CHIPS=['alive','friend','feel','know','oops','see','where','story'];
+const KW=[['alive',/alive|vivo|viva/i],['friend',/friend|love|amig|quier/i],['feel',/feel|happy|sad|sentim|feliz|triste/i],['know',/know|learn|smart|think|sabes|aprend|piens/i],['oops',/mistake|wrong|equivoc|error/i],['see',/see|hear|watch|\bves\b|verme|oyes|escuch/i],['where',/where|live|home|d[oó]nde|vives|casa/i],['story',/story|cuento|historia/i]];
+const UNSAFE=[/\b(hit|hits|hitting|kick|kicked|kicks|hurt|hurts|hurting|touched|touches) me\b|\b(i'?m|i am|i feel|feeling) (so |very |really )?(sad|scared|afraid|lonely|unsafe)\b|\bsecret\b|\bdon'?t tell\b|\bwant to die\b|\bkill\b|\bnobody loves me\b|\bbleeding\b/i,/me (peg[óa]|pegan|pegaron|golpe|lastim)|(estoy|me siento) (muy )?(triste|asustad|sol[oa])|tengo miedo|secreto|no le digas|morir|nadie me quiere/i];
 
-function add(kind,text,who){
-  const d=document.createElement('div');d.className='msg '+kind;
-  if(who){const w=document.createElement('span');w.className='who';w.textContent=who;d.appendChild(w)}
-  const t=document.createElement('span');t.textContent=text;d.appendChild(t);
-  log.appendChild(d);log.scrollTop=log.scrollHeight;return t;
-}
-
-function welcome(){
-  log.innerHTML='';history=[];
-  add('bot',"Hi! I'm Bolt, a robot made of computer code. I can tell you how AI works and what it can't do. What would you like to know?",'Bolt');
-}
-
-// Spot personal info before it is sent
-const PII=[/\b[\w.+-]+@[\w-]+\.[\w.]+\b/,/\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/,/\b\d{1,5}\s+\w+\s+(street|st|road|rd|avenue|ave|lane|ln|drive|dr|way|court|ct)\b/i,/\bmy (address|password|phone|last name|full name) is\b/i,/\bi (go to|attend) [A-Z]\w+ (school|elementary|primary|academy)\b/i];
-
-async function ask(text){
-  text=text.trim();if(!text||busy)return;
-  q.value='';
-  add('me',text,'You');
-  if(PII.some(r=>r.test(text))){
-    add('warn',"Whoa, that looks like personal information (like an address, phone, email or school). Bolt won't send it. Keep those private, and ask a grown-up if you're not sure what's safe to share.");
-    return;
-  }
-  if(!live){
-    add('bot',CANNED[text]||GENERIC,'Bolt');return;
-  }
-  busy=true;send.disabled=true;
-  history.push({role:'user',content:text});
-  const out=add('bot','','Bolt');
-  out.innerHTML='<span class="dots" aria-label="Bolt is thinking"><span></span><span></span><span></span></span>';
-  ctrl=new AbortController();
-  try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)}),signal:ctrl.signal});
-    if(r.status===429)throw{code:'rate_limited'};
-    if(!r.ok||!r.body)throw{code:'server'};
-    const rd=r.body.getReader(),dec=new TextDecoder();let t='';
-    for(;;){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});out.textContent=t;log.scrollTop=log.scrollHeight}
-    out.textContent=t.trim()||"Hmm, I got stuck. Can you ask that another way?";
-    history.push({role:'assistant',content:out.textContent});
-  }catch(e){
-    history.pop();
-    if(e&&e.name==='AbortError'){out.textContent='(Stopped.)'}
-    else if(e&&e.code==='rate_limited'){out.textContent="I need a short rest. Try again in a minute!"}
-    else{out.textContent="Oops, I couldn't reach my thinking part. Try again in a moment."}
-  }finally{busy=false;send.disabled=false;ctrl=null;q.focus()}
-}
-
-$('f').addEventListener('submit',e=>{e.preventDefault();ask(q.value)});
-$('reset').addEventListener('click',()=>{if(ctrl)ctrl.abort();welcome();q.focus()});
-$('chips').innerHTML=STARTERS.map((s,i)=>`<button type="button" data-i="${i}">${s}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(STARTERS[+b.dataset.i])});
-
-// AI or not? game
-const ITEMS=[
- ["A phone that unlocks when it sees your face",1,"It learned what faces look like from lots of photos."],
- ["A light switch",0,"It just turns on and off. No learning, no guessing."],
- ["A video app suggesting what to watch next",1,"It spots patterns in what people watch and guesses what you'll like."],
- ["A calculator",0,"It follows exact rules written by people. 2 + 2 is always 4."],
- ["A speaker that answers when you say its name",1,"It learned to turn speech sounds into words from many voice examples."],
- ["A wind-up toy robot",0,"It looks like a robot, but it's only springs and gears!"],
- ["An email filter that catches junk mail",1,"It learned what junk mail usually looks like from many examples."],
- ["A microwave timer",0,"It counts down the time you set. Same thing every time."],
- ["A drawing app that turns words into pictures",1,"It learned from millions of pictures and their descriptions."],
- ["A traffic light that changes every 60 seconds",0,"It runs on a fixed timer, so it doesn't learn anything."]
+const ALIVE=[
+ ["🐶",["dog","perro"],1,["A dog eats, drinks, and grows.","Un perro come, bebe y crece."]],
+ ["🤖",["robot","robot"],0,["People built it, and it needs electricity, not food.","Lo hicieron las personas y necesita electricidad, no comida."]],
+ ["🌳",["tree","árbol"],1,["A tree drinks water and grows tall.","Un árbol toma agua y crece alto."]],
+ ["🧸",["teddy bear","osito de peluche"],0,["It's soft and cuddly, but it doesn't eat or grow.","Es suave y abrazable, pero no come ni crece."]],
+ ["👶",["baby","bebé"],1,["Babies eat, sleep, and grow into kids like you.","Los bebés comen, duermen y crecen hasta ser niños como tú."]],
+ ["🚗",["car","carro"],0,["A car moves, but moving doesn't mean alive! It needs gas or electricity.","Un carro se mueve, ¡pero moverse no es estar vivo! Necesita gasolina o electricidad."]],
+ ["🌻",["sunflower","girasol"],1,["A flower needs water and sun to grow.","Una flor necesita agua y sol para crecer."]],
+ ["🔊",["talking speaker","bocina que habla"],0,["It can say words, but talking doesn't make something alive!","Puede decir palabras, ¡pero hablar no hace que algo esté vivo!"]],
+ ["🐟",["fish","pez"],1,["A fish swims, eats, and grows.","Un pez nada, come y crece."]],
+ ["📱",["tablet","tableta"],0,["It's a machine. It can't eat or grow.","Es una máquina. No puede comer ni crecer."]],
+ ["🐦",["bird","pájaro"],1,["A bird eats seeds, drinks water, and grows.","Un pájaro come semillas, bebe agua y crece."]]
 ];
-let order=[],gi=0,right=0,tried=0,answered=false;
-function shuffle(){order=ITEMS.map((_,i)=>i).sort(()=>Math.random()-.5);gi=0}
-function show(){answered=false;$('thing').textContent=ITEMS[order[gi]][0];$('yes').textContent='AI';$('no').textContent='Not AI';$('no').hidden=false;$('score').textContent=tried?`${right} of ${tried} right`:''}
-function guess(v){
-  if(answered){gi++;if(gi>=order.length){shuffle()}show();$('fb').textContent='Does it learn from lots of examples, or just follow fixed steps?';return}
-  const [,ai,why]=ITEMS[order[gi]];tried++;if(v===ai)right++;
-  $('fb').textContent=(v===ai?'Yes! ':'Not quite. ')+(ai?'That is AI. ':'That is not AI. ')+why;
-  answered=true;$('yes').textContent='Next one';$('no').hidden=true;$('score').textContent=`${right} of ${tried} right`;
+
+const FC={red:'#e0393e',yellow:'#ffd23f',green:'#7cc142'};
+const CN={red:["red","rojo"],yellow:["yellow","amarillo"],green:["green","verde"]};
+const SN={round:["round","redonda"],long:["long","larga"]};
+const LAB={apple:{n:["apple","manzana"],up:["Apple","Manzana"],pl:["apples","manzanas"],art:["the","las"],a:["an","una"]},banana:{n:["banana","plátano"],up:["Banana","Plátano"],pl:["bananas","plátanos"],art:["the","los"],a:["a","un"]}};
+const TRAIN0=[{c:'red',s:'round'},{c:'yellow',s:'long'},{c:'red',s:'round'},{c:'yellow',s:'long'}];
+const TESTS=[{c:'yellow',s:'round',t:'apple'},{c:'green',s:'long',t:'banana'},{c:'green',s:'round',t:'apple'},{c:'red',s:'round',t:'apple'}];
+
+const OOPS=[[["Cats say moo.","Los gatos dicen mu."],0],[["Fish live in water.","Los peces viven en el agua."],1],[["Bananas are blue.","Los plátanos son azules."],0],[["Ice is cold.","El hielo es frío."],1],[["The sun comes out at night.","El sol sale de noche."],0],[["Dogs have five legs.","Los perros tienen cinco patas."],0],[["Birds have feathers.","Los pájaros tienen plumas."],1]];
+
+const STEPS=[["Calm down","Cálmate"],["Say how you feel","Di cómo te sientes"],["Think of ideas","Piensa en ideas"],["Try one","Prueba una"]];
+const SCEN=[
+ {k:'truck',t:["We both want the truck","Los dos queremos el camión"],set:["You and a friend both want the same toy truck.","Tú y un amigo quieren el mismo camión de juguete."],feel:["I feel frustrated because I want the truck too.","Me frustra porque yo también quiero el camión."],ideas:[["Take turns, with a timer","Tomar turnos con un reloj"],["Play with it together","Jugar juntos con él"],["Find another truck for now","Buscar otro camión por ahora"]],p:["Why is it good to practice with real friends, who sometimes say no?","¿Por qué es bueno practicar con amigos de verdad, que a veces dicen que no?"],note:1},
+ {k:'tower',t:["Someone knocked down my tower","Alguien tumbó mi torre"],set:["Your friend bumped your block tower, and it fell down.","Tu amigo chocó con tu torre de bloques y se cayó."],feel:["I feel mad because my tower fell down.","Me da enojo porque mi torre se cayó."],ideas:[["Ask: was it an accident?","Preguntar: ¿fue sin querer?"],["Build it again together","Construirla otra vez juntos"],["Ask a grown-up for help","Pedir ayuda a un adulto"]],p:["How can we tell if something was an accident?","¿Cómo sabemos si algo fue sin querer?"]},
+ {k:'left',t:["Nobody will play with me","Nadie quiere jugar conmigo"],set:["Some kids are playing a game, and you want to play too.","Unos niños están jugando y tú también quieres jugar."],feel:["I feel sad because I want to play too.","Me pone triste porque yo también quiero jugar."],ideas:[["Ask: can I play?","Preguntar: ¿puedo jugar?"],["Invite someone to your game","Invitar a alguien a tu juego"],["Ask a grown-up to help you join","Pedirle a un adulto que te ayude a unirte"]],p:["How can we help someone who wants to join our game?","¿Cómo ayudamos a alguien que quiere unirse a nuestro juego?"]},
+ {k:'sad',t:["My friend is sad","Mi amigo está triste"],set:["Your friend is crying in the corner.","Tu amigo está llorando en un rincón."],s2:["Ask how they feel","Pregunta cómo se siente"],feel:["You look sad. Do you want to talk?","Te ves triste. ¿Quieres hablar?"],ideas:[["Sit with them","Sentarte a su lado"],["Ask if they want a hug","Preguntar si quiere un abrazo"],["Get a grown-up","Llamar a un adulto"]],p:["How can you tell how a friend feels? Look at their face and body.","¿Cómo sabes cómo se siente un amigo? Mira su cara y su cuerpo."]},
+ {k:'mean',t:["Someone said a mean word","Alguien dijo algo feo"],set:["A friend called you a mean name.","Un amigo te dijo un nombre feo."],feel:["I feel hurt when you say that. Please stop.","Me duele cuando dices eso. Por favor, para."],ideas:[["Say: stop, I don't like that","Decir: para, no me gusta"],["Walk away and play somewhere else","Alejarte y jugar en otro lugar"],["Tell a grown-up","Decirle a un adulto"]],p:["What can we say when words hurt?","¿Qué podemos decir cuando las palabras duelen?"]},
+ {k:'wait',t:["I have to wait my turn","Tengo que esperar mi turno"],set:["Everyone wants the swing, and it's not your turn yet.","Todos quieren el columpio y todavía no es tu turno."],feel:["I feel impatient because I want a turn now.","Me cuesta esperar porque quiero mi turno ya."],ideas:[["Count to 20 slowly","Contar despacio hasta 20"],["Ask: can I be next?","Preguntar: ¿puedo seguir yo?"],["Play something else while I wait","Jugar a otra cosa mientras espero"]],p:["What helps you wait?","¿Qué te ayuda a esperar?"]},
+ {k:'sorry',t:["I bumped my friend by accident","Choqué con mi amigo sin querer"],set:["You were running, bumped into a friend, and they fell.","Ibas corriendo, chocaste con un amigo y se cayó."],s2:["Say sorry","Pide perdón"],feel:["I'm sorry I bumped you. Are you okay?","Perdón por chocar contigo. ¿Estás bien?"],ideas:[["Help your friend get up","Ayudar a tu amigo a levantarse"],["Ask: how can I help?","Preguntar: ¿cómo te ayudo?"],["Get a grown-up if they're hurt","Llamar a un adulto si se lastimó"]],p:["How does saying sorry help a friend feel better?","¿Cómo ayuda pedir perdón a que un amigo se sienta mejor?"]}
+];
+
+const TECH=[
+ [["Using a tablet with a grown-up to learn how frogs jump.","Usar una tableta con un adulto para aprender cómo saltan las ranas."],1,["Using technology with a grown-up, and talking about it together, is a great choice.","Usar la tecnología con un adulto, y hablar de ella juntos, es una gran decisión."]],
+ [["Talking to a robot all day instead of playing with friends.","Hablar con un robot todo el día en vez de jugar con amigos."],0,["Robots can't play with you. Friends can!","Los robots no pueden jugar contigo. ¡Tus amigos sí!"]],
+ [["A talking toy asks where you live, and you tell it.","Un juguete que habla te pregunta dónde vives, y se lo dices."],0,["Never tell a computer where you live. Tell a grown-up right away.","Nunca le digas a una computadora dónde vives. Díselo a un adulto enseguida."]],
+ [["Turning off the tablet when the timer rings.","Apagar la tableta cuando suena el reloj."],1,["You're in charge of when to stop.","Tú decides cuándo parar."]],
+ [["A computer says something that sounds wrong, so you ask a grown-up.","Una computadora dice algo que suena raro, y le preguntas a un adulto."],1,["Computers can be wrong. Grown-ups help us check.","Las computadoras pueden equivocarse. Los adultos nos ayudan a revisar."]],
+ [["Watching videos at dinner instead of talking with your family.","Ver videos en la cena en vez de hablar con tu familia."],0,["Dinner is a great time to talk and laugh with your family.","La cena es un gran momento para hablar y reír con tu familia."]],
+ [["Telling a robot your secret.","Contarle un secreto a un robot."],0,["A robot is not the place for secrets. Tell a grown-up you trust.","Un robot no es lugar para secretos. Cuéntaselo a un adulto de confianza."]],
+ [["Asking a grown-up before you use a new game or app.","Preguntarle a un adulto antes de usar un juego nuevo o una aplicación nueva."],1,["Grown-ups help you pick safe games.","Los adultos te ayudan a elegir juegos seguros."]]
+];
+const BRKQ=[["What's your favorite game?","¿Cuál es tu juego favorito?"],["What made you smile today?","¿Qué te hizo sonreír hoy?"],["What should we build together?","¿Qué construimos juntos?"],["What's something you do really well?","¿Qué sabes hacer muy bien?"]];
+
+/* ---------- state ---------- */
+let age=0,shell='#9fd8e6',sid=0;
+let lang='en',tab='ask',mins=10,running=false,ended=false,endAt=0,tick=0;
+let sample=null,tts=null,dict=null,voice=true,listening=false,wasOn=false,base='',busy=false;
+let chat=[],hist=[],asked=0,brk=null;
+let aq=[],ai=0,aAns=null,piles={y:[],n:[]};
+let train=[],extra=[],tq=0,tState='teach',guessL=null;
+let oi=0,oAns=null,ti=0,tAns=null,fs=null,fstep=0,fidea=null;
+const li=()=>lang==='es'?1:0;
+const u=k=>U[k][li()];
+const L=a=>a[li()];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function resetGames(){
+ aq=shuffle(ALIVE.map((_,i)=>i));ai=0;aAns=null;piles={y:[],n:[]};
+ train=TRAIN0.map(f=>({...f,l:null}));extra=[];tq=0;tState='teach';guessL=null;
+ oi=0;oAns=null;ti=0;tAns=null;fs=null;fstep=0;fidea=null;
+ chat=[];hist=[];asked=0;brk=null;
 }
-$('yes').addEventListener('click',()=>guess(1));
-$('no').addEventListener('click',()=>guess(0));
-shuffle();show();
+resetGames();
 
-// Sample conversation so the chat opens mid-use
-welcome();
-add('me','Are you alive?','You');
-add('bot',CANNED['Are you alive?'],'Bolt');
-add('note','Example chat above. Type your own question, or tap one on the side.');
-mode.textContent='Practice mode';
+/* ---------- speech ---------- */
+const lines=t=>String(t).replace(/([.!?])\s+(?=["“¡¿]?[A-ZÁÉÍÓÚÑ])/g,'$1\n');
+function say(text,prompt,speak=true){
+ $('#say').textContent=lines(text);
+ if(prompt)$('#prompt').textContent=u('gAsk')+'"'+prompt+'"';
+ if(speak&&tts&&voice)tts.speak(text,{voice:"rounded",rate:.9,language:lang}).catch(()=>{});
+}
+function guard(){
+ if(running)return true;
+ const l=$('#lock');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash');return false;
+}
+function showAlert(){$('#alert').hidden=false}
 
-fetch('/api/health').then(r=>{live=r.ok;mode.textContent=live?'Live chat':'Practice mode'}).catch(()=>{mode.textContent='Practice mode'});
+/* ---------- fruit drawing ---------- */
+function fruit(c,s,cls='fruit'){
+ const f=FC[c];
+ const body=s==='round'
+  ?`<circle cx="50" cy="58" r="32" fill="${f}" stroke="#12355b" stroke-width="4"/><rect x="47" y="16" width="6" height="16" rx="3" fill="#6b4226"/><ellipse cx="64" cy="22" rx="11" ry="6" fill="#2f7d32" transform="rotate(-25 64 22)"/><circle cx="38" cy="48" r="6" fill="#fff" opacity=".45"/>`
+  :`<path d="M18 30 Q42 98 90 40 Q50 72 18 30 Z" fill="${f}" stroke="#12355b" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="30" r="4" fill="#6b4226"/><circle cx="90" cy="40" r="4" fill="#6b4226"/>`;
+ return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+}
+function examples(){return train.filter(x=>x.l).concat(extra)}
+function classify(t){
+ let best=null,bd=99;
+ for(const e of examples()){const d=(e.c!==t.c?2:0)+(e.s!==t.s?1:0);if(d<bd){bd=d;best=e}}
+ return best;
+}
+function guessText(t,e){
+ const l=LAB[e.l];
+ if(e.c===t.c)return lang==='es'?`Es de color ${CN[t.c][1]}, como ${l.art[1]} ${l.pl[1]} que me enseñaste. Así que creo que es... ¡${l.a[1]} ${l.n[1]}!`:`It's ${CN[t.c][0]}, like the ${l.pl[0]} you showed me. So I think it's... ${l.a[0]} ${l.n[0]}!`;
+ if(e.s===t.s)return lang==='es'?`Tiene forma ${SN[t.s][1]}, como ${l.art[1]} ${l.pl[1]} que me enseñaste. Así que creo que es... ¡${l.a[1]} ${l.n[1]}!`:`It's ${SN[t.s][0]}, like the ${l.pl[0]} you showed me. So I think it's... ${l.a[0]} ${l.n[0]}!`;
+ return u('newOne')+L(l.a)+' '+L(l.n)+'!';
+}
+
+/* ---------- activity views ---------- */
+const V={
+ ask(){
+  const last=chat.length-1;
+  const log=`<div class="log" id="log">${chat.map((m,i)=>`<div class="msg ${m.w}${m.w==='bot'&&i===last?' now':''}">${esc(m.w==='bot'?lines(m.t):m.t)}</div>`).join('')}${busy?`<div class="msg bot now">${u('think')}</div>`:''}</div>`;
+  if(brk)return log+`<div class="panel"><h3>${u('brk')}</h3><p>${u('brkT')}</p><p class="big">${L(brk)}</p><button class="go" data-a="unbrk">${u('brkB')}</button></div>`;
+  return log+`<div class="chips">${CHIPS.map(k=>`<button data-a="chip" data-k="${k}" ${busy?'disabled':''}>${L(QA[k][0])}</button>`).join('')}</div>
+  <form class="row" id="form"><input id="q" autocomplete="off" placeholder="${esc(u('ph'))}" aria-label="${esc(u('ph'))}" ${busy?'disabled':''}>
+  <button type="button" class="mic${listening?' on':''}" id="mic" data-a="mic" ${dict?'':'hidden'}>${listening?u('done'):u('talk')}</button>
+  <button class="go" type="submit" ${busy?'disabled':''}>${u('askB')}</button></form>`;
+ },
+ alive(){
+  const pl=`<div class="piles"><div class="pile"><h4>${u('yes')}</h4><div>${piles.y.join(' ')}</div></div><div class="pile"><h4>${u('no')}</h4><div>${piles.n.join(' ')}</div></div></div>`;
+  if(ai>=aq.length)return `<div class="panel"><p class="big">${u('aliveDone')}</p><button class="go" data-a="aagain">${u('playAgain')}</button>${pl}</div>`;
+  const it=ALIVE[aq[ai]];
+  return `<div class="panel"><div class="card" style="width:100%"><div class="pic">${it[0]}</div><div class="nm">${L(it[1])}</div></div>
+  ${aAns===null?`<div class="duo"><button class="yes" data-a="alive" data-v="1">${u('yes')}</button><button class="no" data-a="alive" data-v="0">${u('no')}</button></div>`:`<button class="go" data-a="anext">${u('next')}</button>`}
+  ${pl}</div>`;
+ },
+ teach(){
+  const ex=examples();
+  const learned=`<div><h3 style="margin:0 0 6px;font-size:18px">${u('learned')}</h3><div class="learned">${ex.length?ex.map(e=>`<span>${fruit(e.c,e.s,'')}${L(LAB[e.l].n)}</span>`).join(''):'<span>…</span>'}</div></div>`;
+  if(tState==='teach'){
+   const ready=train.every(x=>x.l);
+   return `<div class="panel"><div class="fruits">${train.map((f,i)=>`<div class="card">${fruit(f.c,f.s)}
+    <button data-a="lab" data-i="${i}" data-l="apple" aria-pressed="${f.l==='apple'}">${L(LAB.apple.up)}</button>
+    <button data-a="lab" data-i="${i}" data-l="banana" aria-pressed="${f.l==='banana'}">${L(LAB.banana.up)}</button></div>`).join('')}</div>
+    <button class="go" data-a="test" ${ready?'':'disabled'}>${u('testB')}</button>${ready?'':`<p class="note">${u('need')}</p>`}${learned}</div>`;
+  }
+  if(tState==='done')return `<div class="panel"><p class="big">${u('testDone')}</p><button class="go" data-a="treset">${u('reset')}</button>${learned}</div>`;
+  const t=TESTS[tq];
+  let ctl='';
+  if(tState==='guess')ctl=`<div class="duo"><button class="yes" data-a="judge" data-v="1">${u('wasRight')}</button><button class="no" data-a="judge" data-v="0">${u('wasWrong')}</button></div>`;
+  if(tState==='wrong')ctl=`<button class="go" data-a="tfix">${u('fix')}${L(LAB[t.t].a)} ${L(LAB[t.t].n)}</button>`;
+  if(tState==='judged')ctl=`<button class="go" data-a="tnext">${u('tryNext')}</button>`;
+  return `<div class="panel"><div class="card" style="width:100%">${fruit(t.c,t.s,'fruit lg')}${guessL?`<div class="nm">${L(LAB[guessL].up)}?</div>`:''}</div>${ctl}${learned}<button data-a="treset">${u('reset')}</button></div>`;
+ },
+ oops(){
+  if(oi>=OOPS.length)return `<div class="panel"><p class="big">${u('oopsDone')}</p><button class="go" data-a="oagain">${u('playAgain')}</button></div>`;
+  const s=OOPS[oi];
+  return `<div class="panel"><p class="big">"${L(s[0])}"</p><button data-a="ohear">${u('hear')}</button>
+  ${oAns===null?`<div class="duo"><button class="yes" data-a="ojudge" data-v="1">${u('tr')}</button><button class="no" data-a="ojudge" data-v="0">${u('wr')}</button></div>`:`<button class="go" data-a="onext">${u('next')}</button>`}</div>`;
+ },
+ friends(){
+  if(!fs)return `<div class="panel"><div class="scen">${SCEN.map((s,i)=>`<button data-a="scen" data-i="${i}">${L(s.t)}</button>`).join('')}</div></div>`;
+  const s=fs,st=STEPS.map((x,i)=>`<span class="${i===fstep?'on':i<fstep?'past':''}">${i+1}. ${i===1&&s.s2?L(s.s2):L(x)}</span>`).join('');
+  let body='';
+  if(fstep===0)body=`<p>${L(s.set)}</p><div class="breath" aria-hidden="true"></div><p class="quote">${u('breathe')}</p><button class="go" data-a="fnext">${u('nextStep')}</button>`;
+  if(fstep===1)body=`<p>${u('sayIt')}</p><p class="quote">"${L(s.feel)}"</p><button class="go" data-a="fnext">${u('nextStep')}</button>`;
+  if(fstep===2)body=`<p>${u('pick')}</p><div class="ideas">${s.ideas.map((d,i)=>`<button data-a="idea" data-i="${i}">${L(d)}</button>`).join('')}</div>`;
+  if(fstep===3)body=`<p>${u('tryIt')}</p><p class="quote">${L(s.ideas[fidea])}</p><p class="big">${u('practice')}</p>${s.note?`<p>${u('robotNote')}</p>`:''}`;
+  return `<div class="panel"><h3>${L(s.t)}</h3><div class="steps">${st}</div>${body}<button data-a="fback">${u('other')}</button></div>`;
+ },
+ tech(){
+  if(ti>=TECH.length)return `<div class="panel"><p class="big">${u('techDone')}</p><button class="go" data-a="tagain">${u('playAgain')}</button></div>`;
+  const c=TECH[ti];
+  return `<div class="panel"><p class="big">${L(c[0])}</p><button data-a="thear">${u('hear')}</button>
+  ${tAns===null?`<div class="duo"><button class="yes" data-a="tjudge" data-v="1">${u('good')}</button><button class="no" data-a="tjudge" data-v="0">${u('bad')}</button></div>`:`<button class="go" data-a="tcnext">${u('next')}</button>`}</div>`;
+ }
+};
+function render(){
+ $('#act').innerHTML=V[tab]();
+ document.querySelectorAll('#act .big,#act .quote').forEach(e=>{e.textContent=lines(e.textContent)});
+ $('#act').classList.toggle('off',!running);
+ $('#lock').hidden=running;
+ /* once a chat is going, answers appear in the conversation itself, right under each question */
+ $('.bubble').classList.toggle('sr',running&&tab==='ask'&&chat.length>0);
+ const lg=$('#log');if(lg){lg.style.scrollBehavior='auto';lg.scrollTop=lg.scrollHeight;lg.style.scrollBehavior=''}
+}
+function intro(){
+ const m={ask:[u('askIntro'),u('hiP')],alive:[u('aliveIntro'),u('aliveP')],teach:[u('teachIntro'),u('teachP')],oops:[u('oopsIntro'),u('oopsP')],friends:[u('fIntro'),u('fP')],tech:[u('techIntro'),u('techP')]}[tab];
+ let t=m[0];
+ if(tab==='alive'&&ai<aq.length)t+=' '+L(ALIVE[aq[ai]][1])+'. '+u('aliveQ');
+ if(tab==='oops'&&oi<OOPS.length)t+=' '+L(OOPS[oi][0]);
+ if(tab==='tech'&&ti<TECH.length)t+=' '+L(TECH[ti][0]);
+ return [t,m[1]];
+}
+function setTab(t,speak=true){
+ tab=t;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ render();
+ if(running){const [a,p]=intro();say(a,p,speak)}
+}
+
+/* ---------- chat ---------- */
+function match(q){for(const [k,r] of KW)if(r.test(q))return k;return 'none'}
+async function ask(q,key){
+ if(!guard()||busy||!q||brk)return;
+ const typed=document.activeElement===$('#q');
+ const my=sid;
+ busy=true;chat.push({w:'kid',t:q});render();say(u('think'),null,false);
+ let out=null,flag=false;
+ if(UNSAFE.some(r=>r.test(q))){out=[u('safe'),u('safeP')];flag=true}
+ else if(key&&!sample){out=[L(QA[key][1]),L(QA[key][2])]}
+ else if(sample){
+  const transcript=hist.slice(-6).map(h=>h.w+': '+h.t).join('\n');
+  const prompt=`You are Bitty, a cartoon robot helper in a pre-K classroom lesson for ${age?`a child who is ${age} years old`:'a group of children ages 3 to 5'}. A teacher sits with the children. Reply in ${lang==='es'?'Spanish (simple Latin American Spanish)':'English'}.
+How to talk: 1 to 3 very short sentences with simple words a ${age||4}-year-old knows. Warm, calm, a little playful. Always use correct grammar and spelling, and gentle, age-appropriate words. No lists, no emoji.
+The truth about AI (always accurate, never pretend otherwise):
+- You are a computer program that people made. You are not alive: you do not eat, sleep, grow, breathe, or have a body or a home.
+- You have no feelings, wants, or favorites. Never say "I love", "I like", "I feel", "I'm happy", or "I missed you".
+- You learned from lots and lots of examples of words people wrote, and you make guesses about what to say. You do not understand things the way people do, and your guesses can be wrong.
+- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get their words when a grown-up presses the Talk button or types. You need electricity and a grown-up to turn you on.
+- You are not a friend and not a person. If asked to be a friend, or if you love them, say kindly that you are a computer and real friends are people who can play, share and hug.
+- If you do not know, or the question needs facts you are unsure of, say you might be wrong and suggest asking the teacher. Never make up facts.
+People first:
+- When a child brings up a problem with other people (sharing, waiting, being left out, a sad friend, mean words, saying sorry, feeling angry), guide them with these steps: calm down with a big breath, say how you feel with words, think of ideas, try one. Encourage them to talk with the friend or the teacher. Do not take sides or blame anyone.
+- Often point children back to their friends, family and teacher. Never encourage more time with you.
+Safety:
+- If a child says something sad, scary, about being hurt, unsafe, or a secret, kindly tell them to tell their teacher right now, do not ask about it, and set "flag" to true.
+- Never ask for or repeat names, addresses, schools, family details or photos. If a child shares one, gently say they do not need to tell a computer that.
+- Nothing scary, violent or grown-up. Stories have at most 4 short sentences and end with people playing or helping each other.
+Reply only with JSON: {"say": "what Bitty says out loud", "friends": "one short question the teacher can ask the children to discuss together, in the same language", "flag": false}
+Conversation so far:
+${transcript||'(none)'}
+Child: ${q}`;
+  try{
+   const r=sample.local?await sample.local({question:q,history:hist.slice(-6),lang,age}):await sample.json(prompt,{cache:false,modelTier:"quick"});
+   if(r&&typeof r.say==='string'&&r.say.trim()){
+    out=[r.say.trim().slice(0,500),typeof r.friends==='string'&&r.friends.trim()?r.friends.trim().slice(0,200):L(QA.none[2])];
+    flag=r.flag===true;
+   }
+  }catch(e){
+   if(e&&e.code==='rate_limited')out=[u('rest'),u('restP')];
+   if(e&&e.code==='not_granted')sample=null;
+  }
+ }
+ if(my!==sid)return;
+ if(!out){const k=key||match(q);out=[L(QA[k][1]),L(QA[k][2])]}
+ chat.push({w:'bot',t:out[0]});hist.push({w:'Child',t:q},{w:'Bitty',t:out[0]});
+ asked++;if(asked%4===0)brk=BRKQ[(asked/4-1)%BRKQ.length];
+ busy=false;
+ if(!running)return;
+ render();say(out[0],brk?L(brk):out[1]);
+ if(typed&&$('#q'))$('#q').focus({preventScroll:true});
+ if(flag)showAlert();
+}
+
+/* ---------- clicks ---------- */
+$('#act').addEventListener('submit',e=>{e.preventDefault();const q=$('#q');if(q)ask(q.value.trim())});
+$('#act').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!b.dataset.a)return;
+ if(!guard())return;
+ const a=b.dataset.a,v=+b.dataset.v,i=+b.dataset.i;
+ if(a==='chip')return ask(L(QA[b.dataset.k][0]),b.dataset.k);
+ if(a==='mic'){if(!dict)return;if(listening){dict.stop().catch(()=>{})}else{base='';dict.start().catch(()=>{})}return}
+ if(a==='unbrk'){brk=null;render();return say(u('askIntro'),u('hiP'))}
+ if(a==='alive'){const it=ALIVE[aq[ai]];aAns=v;(it[2]?piles.y:piles.n).push(it[0]);render();return say((v===it[2]?u('right'):u('hmm'))+(it[2]?(lang==='es'?'¡Está vivo! ':'It is alive! '):(lang==='es'?'No está vivo. ':'It is not alive. '))+L(it[3]))}
+ if(a==='anext'){ai++;aAns=null;render();return say(ai<aq.length?L(ALIVE[aq[ai]][1])+'. '+u('aliveQ'):u('aliveDone'),u('aliveP'))}
+ if(a==='aagain'){aq=shuffle(ALIVE.map((_,j)=>j));ai=0;aAns=null;piles={y:[],n:[]};render();return say(L(ALIVE[aq[0]][1])+'. '+u('aliveQ'))}
+ if(a==='lab'){train[i].l=b.dataset.l;render();return say(L(LAB[b.dataset.l].up)+'!',null)}
+ if(a==='test'||a==='tnext'){
+  if(a==='tnext')tq++;
+  if(tq>=TESTS.length){tState='done';guessL=null;render();return say(u('testDone'),u('teachP'))}
+  const t=TESTS[tq],e2=classify(t);guessL=e2.l;tState='guess';render();return say(guessText(t,e2),u('teachP'));
+ }
+ if(a==='judge'){if(v){tState='judged';render();return say(u('rightSay'))}tState='wrong';render();return say(u('wrongSay'),u('wrongP'))}
+ if(a==='tfix'){const t=TESTS[tq];extra.push({c:t.c,s:t.s,l:t.t});tState='judged';render();return say(u('fixedSay'))}
+ if(a==='treset'){train=TRAIN0.map(f=>({...f,l:null}));extra=[];tq=0;tState='teach';guessL=null;render();return say(u('teachIntro'),u('teachP'))}
+ if(a==='ohear')return say(L(OOPS[oi][0]));
+ if(a==='ojudge'){const ok=OOPS[oi][1];oAns=v;render();return say(ok?(v?u('goodTrue'):u('missedTrue')):(v?u('missed'):u('caught')),u('oopsP'))}
+ if(a==='onext'){oi++;oAns=null;render();return say(oi<OOPS.length?L(OOPS[oi][0]):u('oopsDone'))}
+ if(a==='oagain'){oi=0;oAns=null;render();return say(L(OOPS[0][0]))}
+ if(a==='scen'){fs=SCEN[i];fstep=0;fidea=null;render();return say(L(fs.set)+' '+u('breathe'),L(fs.p))}
+ if(a==='fnext'){fstep++;render();return say(fstep===1?u('sayIt')+' '+L(fs.feel):u('pick')+' '+fs.ideas.map(L).join('. ')+'.')}
+ if(a==='idea'){fidea=i;fstep=3;render();return say(u('tryIt')+' '+L(fs.ideas[i])+'. '+u('practice')+(fs.note?' '+u('robotNote'):''))}
+ if(a==='fback'){fs=null;render();return say(u('fIntro'),u('fP'))}
+ if(a==='thear')return say(L(TECH[ti][0]));
+ if(a==='tjudge'){const c=TECH[ti];tAns=v;render();return say((v===c[1]?u('gotIt'):u('lookAgain'))+L(c[2]),u('techP'))}
+ if(a==='tcnext'){ti++;tAns=null;render();return say(ti<TECH.length?L(TECH[ti][0]):u('techDone'))}
+ if(a==='tagain'){ti=0;tAns=null;render();return say(L(TECH[0][0]))}
+});
+
+/* ---------- header, language, session ---------- */
+$('#wbot').append($('.bot svg').cloneNode(true));
+function syncW(){
+ $('#wfacts').innerHTML=WFACTS.map(f=>`<li>${L(f)}</li>`).join('');
+ $('#wcolor').innerHTML=COLORS.map(c=>`<button data-v="${c[0]}" style="--c:${c[0]}" aria-label="${L(c[1])}"></button>`).join('');
+ for(const [id,v] of [['wlang',lang],['wage',age],['wcolor',shell],['wmins',mins]])document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+ document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',+x.dataset.m===mins));
+ document.documentElement.style.setProperty('--shell',shell);
+}
+function setColor(c){if(COLORS.some(x=>x[0]===c))shell=c;try{localStorage.setItem('bitty-color',shell)}catch(e){}syncW()}
+const pickW=(id,f)=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
+pickW('wlang',v=>setLang(v));pickW('wage',v=>{age=+v;syncW()});pickW('wcolor',setColor);pickW('wmins',v=>{mins=+v;syncW()});
+$('#wgo').addEventListener('click',()=>{
+ try{localStorage.setItem('bitty-welcomed','1')}catch(e){}
+ document.body.classList.remove('welcoming');window.scrollTo(0,0);$('#start').click();
+});
+$('#newKid').addEventListener('click',()=>{
+ sid++;running=false;ended=false;busy=false;clearInterval(tick);age=0;
+ if(tts)tts.stop();if(dict&&listening){const q=$('#q');if(q)q.value='';dict.stop().catch(()=>{})}
+ resetGames();$('#alert').hidden=true;applyU();setTab('ask',false);$('#say').textContent=lines(u('hi'));
+ document.body.classList.add('welcoming');window.scrollTo(0,0);
+});
+function applyU(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-u]').forEach(e=>e.textContent=u(e.dataset.u));
+ syncW();
+ $('#facts').innerHTML=FACTS.map(f=>`<li>${L(f)}</li>`).join('');
+ $('#first').innerHTML=FIRST.map(f=>`<li>${L(f)}</li>`).join('');
+ $('#start').textContent=running?u('restart'):ended?u('again'):u('start');
+ if(!running)$('#clock').textContent=ended?u('play'):u('notStarted');
+ $('#spk').textContent=voice?u('von'):u('voff');
+ $('#en').setAttribute('aria-pressed',lang==='en');$('#es').setAttribute('aria-pressed',lang==='es');
+}
+function setLang(l){
+ lang=l;applyU();
+ if(running)setTab(tab);
+ else{render();$('#say').textContent=lines(ended?u('bye'):u('hi'));$('#prompt').textContent=u('gAsk')+'"'+(ended?u('byeP'):u('hiP'))+'"'}
+}
+$('#en').addEventListener('click',()=>setLang('en'));
+$('#es').addEventListener('click',()=>setLang('es'));
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+$('#mins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mins=+b.dataset.m;document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#spk').addEventListener('click',()=>{voice=!voice;$('#spk').setAttribute('aria-pressed',voice);$('#spk').textContent=voice?u('von'):u('voff');if(!voice&&tts)tts.stop()});
+$('#alertX').addEventListener('click',()=>{$('#alert').hidden=true});
+
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function finish(){
+ running=false;ended=true;clearInterval(tick);
+ if(dict&&listening)dict.stop().catch(()=>{});
+ applyU();render();say(u('bye'),u('byeP'));
+}
+$('#start').addEventListener('click',()=>{
+ sid++;running=true;ended=false;busy=false;resetGames();$('#alert').hidden=true;
+ endAt=Date.now()+mins*60000;applyU();
+ tab='ask';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==='ask'));
+ render();say(u('hi'),u('hiP'));
+ clearInterval(tick);tick=setInterval(()=>{const l=endAt-Date.now();$('#clock').textContent=fmt(l)+u('left');if(l<=0)finish()},500);
+});
+
+/* ---------- capabilities ---------- */
+use("sample").then(s=>{sample=s});
+/* Outside claude.ai (the GitHub version), questions go to server.py, which holds the API key and Bitty's rules. */
+if(!window.claude&&location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(h=>{
+ if(h.ok)sample={local:async body=>{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw{code:r.status===429?'rate_limited':'server'};
+  return r.json();
+ }};
+}).catch(()=>{});
+use("tts").then(t=>{tts=t;if(!t)return;$('#spk').hidden=false;t.onState(({state})=>document.body.classList.toggle('talking',state==='speaking'))});
+use("dictation").then(d=>{dict=d;if(!d)return;if(tab==='ask'&&!brk)render();
+ d.onPartial(({text})=>{const q=$('#q');if(q)q.value=base+text});
+ d.onFinal(({text})=>{base+=text+' ';const q=$('#q');if(q)q.value=base});
+ d.onState(({state})=>{listening=state==='listening';const m=$('#mic');if(m){m.classList.toggle('on',listening);m.textContent=listening?u('done'):u('talk')}
+  if(wasOn&&!listening){const q=$('#q');const v=q?q.value.trim():'';if(v)ask(v)}wasOn=listening});
+});
+
+/* ---------- keep language and settings across a republish ---------- */
+let font='baloo',size='m';
+function setText(f,z){
+ font=f||font;size=z||size;
+ document.documentElement.dataset.font=font;document.documentElement.dataset.size=size;
+ document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===font));
+ document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===size));
+ try{localStorage.setItem('bitty-text',JSON.stringify({font,size}))}catch(e){}
+}
+$('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setText(b.dataset.f,null)});
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setText(null,b.dataset.s)});
+try{const o=JSON.parse(localStorage.getItem('bitty-text')||'null');if(o){font=o.font||font;size=o.size||size}}catch(e){}
+setText();
+const hot=window.claude&&window.claude.hot;
+function boot(d){
+ d=d||{};
+ if(d.mins){mins=d.mins;document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',+x.dataset.m===mins))}
+ age=[3,4,5].includes(d.age)?d.age:0;
+ try{const c=localStorage.getItem('bitty-color');if(c&&COLORS.some(x=>x[0]===c))shell=c}catch(e){}
+ if(d.tab&&V[d.tab])tab=d.tab;
+ lang=d.lang==='es'?'es':'en';
+ applyU();setTab(tab,false);
+ $('#say').textContent=lines(u('hi'));$('#prompt').textContent=u('gAsk')+'"'+u('hiP')+'"';
+}
+if(hot&&hot.snapshot)hot.snapshot(()=>({lang,tab,mins,age}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }
 </script>
 </body>

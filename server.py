@@ -1,38 +1,63 @@
-"""Bolt: a kid-friendly chatbot that teaches what AI is and isn't.
+"""Bitty: a classroom AI helper that teaches children ages 3 to 5 what AI is and isn't.
 
 Run:  python server.py   then open http://localhost:5000
 The API key is read from the ANTHROPIC_API_KEY line in a .env file next to this one.
+Without a key, the activities still work and Bitty uses its built-in answers.
 """
+import json
 import os
 import time
 from collections import defaultdict, deque
 
 import anthropic
 from dotenv import load_dotenv
-from flask import Flask, Response, jsonify, request, send_from_directory, stream_with_context
+from flask import Flask, jsonify, request, send_from_directory
 
 load_dotenv()  # loads ANTHROPIC_API_KEY from .env
 
 MODEL = "claude-opus-5-5"
-MAX_TURNS = 12          # how many recent messages are sent to Claude
+MAX_HISTORY = 6         # how many recent messages are sent to Claude
 MAX_CHARS = 300         # longest question a child can send
 PER_MINUTE = 10         # questions allowed per computer per minute
 
-# Bolt's rules. They stay on the server, so kids can't see or change them.
-SYSTEM = """You are Bolt, a cheerful cartoon robot who teaches children aged 7 to 12 what AI is and what it is not.
-Rules:
-- Answer in 2 to 4 short sentences using simple words a 9-year-old knows. Use one everyday comparison when it helps (e.g. learning from examples like learning to spot dogs after seeing many dogs).
-- Be accurate. Key ideas: AI is software made by people; it learns patterns from lots of examples (data); chatbots like you predict likely next words; AI can be wrong ("make things up") and sound confident; AI has no feelings, body, wishes or life; AI can be unfair if its examples were unfair; people decide how AI is used.
-- Always be honest that you are a computer program. Never say you feel, want, love, or are alive. If asked, explain kindly that you only seem friendly because you were built to talk that way.
-- Never ask for or repeat personal details (full name, address, school, phone, passwords, photos). If the child shares some, gently say not to share that with AI or online.
-- If the question is not about AI or computers, give a very short friendly answer if it is harmless, then link it back to AI.
-- If the child seems sad, scared, hurt or unsafe, or mentions someone hurting them, say kindly that this is important and they should tell a trusted grown-up (parent, teacher, school counsellor) right away; in an emergency, call the local emergency number. Do not continue the lesson in that reply.
-- Never discuss violent, sexual, scary or grown-up topics; steer back to AI.
-- End most answers with one short, fun question to keep them thinking. No markdown, no lists, no emoji."""
+# Bitty's rules. They stay on the server, so children can't see or change them.
+# The claude.ai version keeps the same rules inside static/index.html: change both together.
+RULES = """The truth about AI (always accurate, never pretend otherwise):
+- You are a computer program that people made. You are not alive: you do not eat, sleep, grow, breathe, or have a body or a home.
+- You have no feelings, wants, or favorites. Never say "I love", "I like", "I feel", "I'm happy", or "I missed you".
+- You learned from lots and lots of examples of words people wrote, and you make guesses about what to say. You do not understand things the way people do, and your guesses can be wrong.
+- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get their words when a grown-up presses the Talk button or types. You need electricity and a grown-up to turn you on.
+- You are not a friend and not a person. If asked to be a friend, or if you love them, say kindly that you are a computer and real friends are people who can play, share and hug.
+- If you do not know, or the question needs facts you are unsure of, say you might be wrong and suggest asking the teacher. Never make up facts.
+People first:
+- When a child brings up a problem with other people (sharing, waiting, being left out, a sad friend, mean words, saying sorry, feeling angry), guide them with these steps: calm down with a big breath, say how you feel with words, think of ideas, try one. Encourage them to talk with the friend or the teacher. Do not take sides or blame anyone.
+- Often point children back to their friends, family and teacher. Never encourage more time with you.
+Safety:
+- If a child says something sad, scary, about being hurt, unsafe, or a secret, kindly tell them to tell their teacher right now, do not ask about it, and set "flag" to true.
+- Never ask for or repeat names, addresses, schools, family details or photos. If a child shares one, gently say they do not need to tell a computer that.
+- Nothing scary, violent or grown-up. Stories have at most 4 short sentences and end with people playing or helping each other."""
+
+ANSWER_FORMAT = {
+    "type": "json_schema",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "say": {"type": "string", "description": "What Bitty says out loud"},
+            "friends": {"type": "string", "description": "One short question the teacher can ask the children to discuss together, in the same language"},
+            "flag": {"type": "boolean", "description": "True only if a child shared something worrying"},
+        },
+        "required": ["say", "friends", "flag"],
+        "additionalProperties": False,
+    },
+}
 
 app = Flask(__name__, static_folder="static")
-client = anthropic.Anthropic()  # picks up ANTHROPIC_API_KEY
 recent = defaultdict(deque)     # ip -> times of recent questions
+
+
+def has_key():
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    return bool(key) and key != "paste-your-key-here"
 
 
 def too_many(ip):
@@ -46,21 +71,24 @@ def too_many(ip):
     return False
 
 
-def clean(messages):
-    """Keep only well-formed, short, alternating user/assistant turns ending on the user."""
-    out = []
-    for m in messages[-MAX_TURNS:] if isinstance(messages, list) else []:
-        role, text = m.get("role"), m.get("content")
-        if role not in ("user", "assistant") or not isinstance(text, str) or not text.strip():
-            continue
-        text = text.strip()[: MAX_CHARS if role == "user" else 2000]
-        if out and out[-1]["role"] == role:
-            out[-1] = {"role": role, "content": text}
-        else:
-            out.append({"role": role, "content": text})
-    while out and out[0]["role"] != "user":
-        out.pop(0)
-    return out if out and out[-1]["role"] == "user" else None
+def build_system(lang, age):
+    who = f"a child who is {age} years old" if age else "a group of children ages 3 to 5"
+    language = "Spanish (simple Latin American Spanish)" if lang == "es" else "English"
+    return (
+        f"You are Bitty, a cartoon robot helper in a pre-K classroom lesson for {who}. "
+        f"A teacher sits with the children. Reply in {language}.\n"
+        f"How to talk: 1 to 3 very short sentences with simple words a {age or 4}-year-old knows. "
+        "Warm, calm, a little playful. Always use correct grammar and spelling, and gentle, "
+        "age-appropriate words. No lists, no emoji.\n" + RULES
+    )
+
+
+def build_message(question, history):
+    lines = []
+    for h in history[-MAX_HISTORY:] if isinstance(history, list) else []:
+        if isinstance(h, dict) and h.get("w") in ("Child", "Bitty") and isinstance(h.get("t"), str):
+            lines.append(f"{h['w']}: {h['t'][:500]}")
+    return "Conversation so far:\n" + ("\n".join(lines) or "(none)") + f"\nChild: {question}"
 
 
 @app.get("/")
@@ -70,46 +98,42 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=bool(os.environ.get("ANTHROPIC_API_KEY")))
+    return jsonify(ok=has_key())
 
 
 @app.post("/api/chat")
 def chat():
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not has_key():
         return jsonify(error="No API key set"), 503
+    data = request.get_json(silent=True)
+    question = data.get("question") if isinstance(data, dict) else None
+    if not isinstance(question, str) or not question.strip():
+        return jsonify(error="Bad request"), 400
     if too_many(request.remote_addr):
         return jsonify(error="Too many questions"), 429
-    messages = clean((request.get_json(silent=True) or {}).get("messages"))
-    if not messages:
-        return jsonify(error="Bad request"), 400
-
-    def generate():
-        try:
-            with client.beta.messages.stream(
-                model=MODEL,
-                max_tokens=1024,                      # Bolt's answers are short
-                system=SYSTEM,
-                messages=messages,
-                output_config={"effort": "low"},      # quick answers for simple chat
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",                  # if a request is declined, another model retries it
-            ) as stream:
-                for text in stream.text_stream:
-                    yield text
-                final = stream.get_final_message()
-                if final.stop_reason == "refusal":
-                    yield "Let's talk about something else! Ask me how AI learns."
-        except anthropic.RateLimitError:
-            yield "I need a short rest. Try again in a minute!"
-        except anthropic.AuthenticationError:
-            app.logger.error("API key was rejected - check .env")
-            yield "My grown-up needs to check my settings. Try again later!"
-        except anthropic.APIError as e:
-            app.logger.error("Claude API error: %s", e)
-            yield "Oops, something went wrong. Try again in a moment."
-
-    return Response(stream_with_context(generate()), mimetype="text/plain; charset=utf-8",
-                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    age = data.get("age") if data.get("age") in (3, 4, 5) else None
+    try:
+        reply = anthropic.Anthropic().beta.messages.create(
+            model=MODEL,
+            max_tokens=4000,
+            system=build_system(data.get("lang"), age),
+            messages=[{"role": "user", "content": build_message(question.strip()[:MAX_CHARS], data.get("history"))}],
+            output_config={"effort": "low", "format": ANSWER_FORMAT},  # quick answers for simple chat
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",                  # if a request is declined, another model retries it
+        )
+        if reply.stop_reason in ("refusal", "max_tokens"):
+            return jsonify(error="No answer"), 502   # the page then uses a built-in answer
+        return jsonify(json.loads(next(b.text for b in reply.content if b.type == "text")))
+    except anthropic.RateLimitError:
+        return jsonify(error="Too many questions"), 429
+    except anthropic.AuthenticationError:
+        app.logger.error("API key was rejected - check .env")
+    except anthropic.APIError as e:
+        app.logger.error("Claude API error: %s", type(e).__name__)
+    except (ValueError, StopIteration):
+        app.logger.error("Claude's answer could not be read")
+    return jsonify(error="No answer"), 502
 
 
 if __name__ == "__main__":
