@@ -4,7 +4,9 @@ A classroom AI helper for children **ages 3 to 5**, used together with a grown-u
 
 Bitty is part of **Young Minds & Machines**, a proposed pre-K curriculum on AI and relationships. It is a prototype and has not yet been tested in classrooms.
 
-**Try it:** https://claude.ai/artifact/FqGqmNG5C1ZYb8JHbnqSRc
+**Try it:** https://jinyulim5-droid.github.io/kidsai/
+
+This web version uses built-in answers. Live AI answers need the steps in "Run it on your computer" below.
 
 ## What children can do
 
@@ -40,15 +42,16 @@ You need Python 3.10 or later. An API key is optional: without one, every activi
 5. Start the server: `python server.py`
 6. Open http://localhost:5000
 
-Stop the server with Ctrl+C. The Talk button and Bitty's voice work only in the claude.ai version.
+Stop the server with Ctrl+C. Bitty speaks with your browser's own voice. The Talk button works only in the claude.ai version.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `static/index.html` | The page children see, with all the activities. The same file runs on claude.ai. |
+| `index.html` | The page children see, with all the activities. The same file runs on GitHub Pages and on claude.ai. |
 | `server.py` | Holds the API key and Bitty's rules, and talks to Claude |
 | `requirements.txt` | Python packages |
+| `.nojekyll` | Tells GitHub Pages to show the page as it is |
 | `.env.example` | Template for your own `.env` file |
 
 ## Safety notes

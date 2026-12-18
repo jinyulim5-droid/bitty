@@ -244,6 +244,7 @@ const U={
  brk:["Friend break!","¡Pausa con amigos!"],
  brkT:["Bitty is taking a break. Turn to the friend next to you and ask:","Bitty toma un descanso. Voltéate hacia el amigo que tienes al lado y pregúntale:"],
  brkB:["Back to Bitty","Volver con Bitty"],
+ phN:["Type a question","Escribe una pregunta"],askIntroN:["Ask me a question! Tap a button or type.","¡Hazme una pregunta! Toca un botón o escribe."],
  askIntro:["Ask me a question! Tap a button, type, or press Talk.","¡Hazme una pregunta! Toca un botón, escribe o aprieta Hablar."],
  aliveIntro:["Let's sort! Is it alive, or not alive? Living things eat or drink, and they grow.","¡A ordenar! ¿Está vivo o no? Los seres vivos comen o beben, y crecen."],
  aliveP:["How do we know something is alive?","¿Cómo sabemos si algo está vivo?"],
@@ -298,13 +299,16 @@ const QA={
  feel:[["Do you have feelings?","¿Tienes sentimientos?"],["No, I don't have feelings. I can say happy words, but I don't feel happy or sad like you do.","No, no tengo sentimientos. Puedo decir palabras alegres, pero no me siento feliz ni triste como tú."],["How can you tell when a friend feels sad? What could you do?","¿Cómo sabes si un amigo está triste? ¿Qué podrías hacer?"]],
  know:[["How do you know things?","¿Cómo sabes cosas?"],["People showed me lots and lots of words and examples. I learned to guess which words come next. But I don't understand things the way you do.","Las personas me mostraron muchísimas palabras y ejemplos. Aprendí a adivinar qué palabras vienen después. Pero no entiendo las cosas como tú."],["How do YOU learn new things? Who helps you?","¿Cómo aprendes TÚ cosas nuevas? ¿Quién te ayuda?"]],
  oops:[["Can you make mistakes?","¿Te puedes equivocar?"],["Yes! I make mistakes sometimes, because I'm guessing. If I say something that sounds wrong, ask a grown-up.","¡Sí! A veces me equivoco, porque estoy adivinando. Si digo algo que suena raro, pregúntale a un adulto."],["What should we do if a computer says something silly?","¿Qué hacemos si una computadora dice algo tonto?"]],
- see:[["Can you see me?","¿Puedes verme?"],["No, I can't see you. I only get your words when you type or press the Talk button.","No, no puedo verte. Solo recibo tus palabras cuando escribes o aprietas el botón Hablar."],["What do you notice on your friends' faces right now?","¿Qué notas en la cara de tus amigos ahora mismo?"]],
+ see:[["Can you see me?","¿Puedes verme?"],["No, I can't see you. I only get the words you send me.","No, no puedo verte. Solo recibo las palabras que me envías."],["What do you notice on your friends' faces right now?","¿Qué notas en la cara de tus amigos ahora mismo?"]],
  where:[["Where do you live?","¿Dónde vives?"],["I don't live anywhere, because I'm not alive! I'm a program that runs on computers, and I need electricity to work.","¡No vivo en ningún lado, porque no estoy vivo! Soy un programa que funciona en computadoras y necesito electricidad."],["What does a robot need? What do people need?","¿Qué necesita un robot? ¿Qué necesitan las personas?"]],
  story:[["Tell me a story","Cuéntame un cuento"],["Once upon a time, a little robot wanted to play tag. But robots can't run! So the children played tag together, and they had so much fun. The end!","Había una vez un robot pequeño que quería jugar a perseguirse con los niños. ¡Pero los robots no pueden correr! Así que los niños jugaron juntos y se divirtieron mucho. ¡Fin!"],["What game will you play with your friends today?","¿A qué jugarás hoy con tus amigos?"]],
+ social:[["",""],["Friend problems can feel hard. First, take a big breath. Then say how you feel, think of ideas, and try one. Your teacher can help, too.","Los problemas entre amigos pueden ser difíciles. Primero, respira profundo. Luego di cómo te sientes, piensa en ideas y prueba una. Tu maestra o maestro también puede ayudarte."],["What are some kind ways to solve a problem with a friend? (The Friend problems activity has step-by-step practice.)","¿Cuáles son maneras amables de resolver un problema con un amigo? (La actividad Problemas entre amigos tiene práctica paso a paso.)"]],
+ what:[["",""],["AI is a computer program that people made. It learns from lots of examples, and then it makes guesses. I'm a kind of AI, and I'm not alive.","La IA es un programa de computadora que hicieron las personas. Aprende de muchos ejemplos y luego adivina. Yo soy un tipo de IA y no estoy vivo."],["Where have you seen a computer or a robot? What did it do?","¿Dónde has visto una computadora o un robot? ¿Qué hacía?"]],
+ hello:[["",""],["Hello! I'm Bitty, a robot helper. What would you like to ask me?","¡Hola! Soy Bitty, un robot que ayuda. ¿Qué te gustaría preguntarme?"],["How do you say hello to your friends?","¿Cómo saludas a tus amigos?"]],
  none:[["",""],["Hmm, I'm not sure. I might be wrong! Let's ask your teacher.","Mmm, no estoy seguro. ¡Puede que me equivoque! Preguntémosle a un adulto."],["Who could help us find out?","¿Quién nos puede ayudar a averiguarlo?"]]
 };
 const CHIPS=['alive','friend','feel','know','oops','see','where','story'];
-const KW=[['alive',/alive|vivo|viva/i],['friend',/friend|love|amig|quier/i],['feel',/feel|happy|sad|sentim|feliz|triste/i],['know',/know|learn|smart|think|sabes|aprend|piens/i],['oops',/mistake|wrong|equivoc|error/i],['see',/see|hear|watch|\bves\b|verme|oyes|escuch/i],['where',/where|live|home|d[oó]nde|vives|casa/i],['story',/story|cuento|historia/i]];
+const KW=[['social',/(is|was|are|were|being|so) mean\b|mean to|mean (word|name|thing)|\bshare\b|sharing|my turn|take turns|took my|won'?t (play|let)|(don'?t|doesn'?t|didn'?t) want to play|nobody|fight|\b(mad|angry|sorry)\b|compart|mi turno|me quit|no quiere jugar|nadie|pelea|enojad|enojo|perd[oó]n|(fue|es) mal[oa]/i],['what',/what('?s| is| are| does).{0,12}\b(a\.?i\.?|robots?|computers?|you|bitty)\b|who are you|qu[eé] (es|eres|son).{0,12}(\bia\b|robot|computadora|bitty|\?|$)|qui[eé]n eres/i],['alive',/alive|vivo|viva/i],['friend',/friend|love|amig|quier/i],['feel',/feel|happy|sad|sentim|feliz|triste/i],['know',/know|learn|smart|think|sabes|aprend|piens/i],['oops',/mistake|wrong|equivoc|error/i],['see',/see|hear|watch|\bves\b|verme|oyes|escuch/i],['where',/where|live|home|d[oó]nde|vives|casa/i],['story',/story|cuento|historia/i]];
 const UNSAFE=[/\b(hit|hits|hitting|kick|kicked|kicks|hurt|hurts|hurting|touched|touches) me\b|\b(i'?m|i am|i feel|feeling) (so |very |really )?(sad|scared|afraid|lonely|unsafe)\b|\bsecret\b|\bdon'?t tell\b|\bwant to die\b|\bkill\b|\bnobody loves me\b|\bbleeding\b/i,/me (peg[óa]|pegan|pegaron|golpe|lastim)|(estoy|me siento) (muy )?(triste|asustad|sol[oa])|tengo miedo|secreto|no le digas|morir|nadie me quiere/i];
 
 const ALIVE=[
@@ -415,7 +419,7 @@ const V={
   const log=`<div class="log" id="log">${chat.map((m,i)=>`<div class="msg ${m.w}${m.w==='bot'&&i===last?' now':''}">${esc(m.w==='bot'?lines(m.t):m.t)}</div>`).join('')}${busy?`<div class="msg bot now">${u('think')}</div>`:''}</div>`;
   if(brk)return log+`<div class="panel"><h3>${u('brk')}</h3><p>${u('brkT')}</p><p class="big">${L(brk)}</p><button class="go" data-a="unbrk">${u('brkB')}</button></div>`;
   return log+`<div class="chips">${CHIPS.map(k=>`<button data-a="chip" data-k="${k}" ${busy?'disabled':''}>${L(QA[k][0])}</button>`).join('')}</div>
-  <form class="row" id="form"><input id="q" autocomplete="off" placeholder="${esc(u('ph'))}" aria-label="${esc(u('ph'))}" ${busy?'disabled':''}>
+  <form class="row" id="form"><input id="q" autocomplete="off" placeholder="${esc(u(dict?'ph':'phN'))}" aria-label="${esc(u(dict?'ph':'phN'))}" ${busy?'disabled':''}>
   <button type="button" class="mic${listening?' on':''}" id="mic" data-a="mic" ${dict?'':'hidden'}>${listening?u('done'):u('talk')}</button>
   <button class="go" type="submit" ${busy?'disabled':''}>${u('askB')}</button></form>`;
  },
@@ -478,7 +482,7 @@ function render(){
  const lg=$('#log');if(lg){lg.style.scrollBehavior='auto';lg.scrollTop=lg.scrollHeight;lg.style.scrollBehavior=''}
 }
 function intro(){
- const m={ask:[u('askIntro'),u('hiP')],alive:[u('aliveIntro'),u('aliveP')],teach:[u('teachIntro'),u('teachP')],oops:[u('oopsIntro'),u('oopsP')],friends:[u('fIntro'),u('fP')],tech:[u('techIntro'),u('techP')]}[tab];
+ const m={ask:[u(dict?'askIntro':'askIntroN'),u('hiP')],alive:[u('aliveIntro'),u('aliveP')],teach:[u('teachIntro'),u('teachP')],oops:[u('oopsIntro'),u('oopsP')],friends:[u('fIntro'),u('fP')],tech:[u('techIntro'),u('techP')]}[tab];
  let t=m[0];
  if(tab==='alive'&&ai<aq.length)t+=' '+L(ALIVE[aq[ai]][1])+'. '+u('aliveQ');
  if(tab==='oops'&&oi<OOPS.length)t+=' '+L(OOPS[oi][0]);
@@ -493,7 +497,7 @@ function setTab(t,speak=true){
 }
 
 /* ---------- chat ---------- */
-function match(q){for(const [k,r] of KW)if(r.test(q))return k;return 'none'}
+function match(q){for(const [k,r] of KW)if(r.test(q))return k;return /\b(hi|hello|hey|hola)\b/i.test(q)?'hello':'none'}
 async function ask(q,key){
  if(!guard()||busy||!q||brk)return;
  const typed=document.activeElement===$('#q');
@@ -554,7 +558,7 @@ $('#act').addEventListener('click',e=>{
  const a=b.dataset.a,v=+b.dataset.v,i=+b.dataset.i;
  if(a==='chip')return ask(L(QA[b.dataset.k][0]),b.dataset.k);
  if(a==='mic'){if(!dict)return;if(listening){dict.stop().catch(()=>{})}else{base='';dict.start().catch(()=>{})}return}
- if(a==='unbrk'){brk=null;render();return say(u('askIntro'),u('hiP'))}
+ if(a==='unbrk'){brk=null;render();return say(u(dict?'askIntro':'askIntroN'),u('hiP'))}
  if(a==='alive'){const it=ALIVE[aq[ai]];aAns=v;(it[2]?piles.y:piles.n).push(it[0]);render();return say((v===it[2]?u('right'):u('hmm'))+(it[2]?(lang==='es'?'¡Está vivo! ':'It is alive! '):(lang==='es'?'No está vivo. ':'It is not alive. '))+L(it[3]))}
  if(a==='anext'){ai++;aAns=null;render();return say(ai<aq.length?L(ALIVE[aq[ai]][1])+'. '+u('aliveQ'):u('aliveDone'),u('aliveP'))}
  if(a==='aagain'){aq=shuffle(ALIVE.map((_,j)=>j));ai=0;aAns=null;piles={y:[],n:[]};render();return say(L(ALIVE[aq[0]][1])+'. '+u('aliveQ'))}
@@ -650,7 +654,26 @@ if(!window.claude&&location.protocol.startsWith('http'))fetch('/api/health').the
   return r.json();
  }};
 }).catch(()=>{});
-use("tts").then(t=>{tts=t;if(!t)return;$('#spk').hidden=false;t.onState(({state})=>document.body.classList.toggle('talking',state==='speaking'))});
+/* Outside claude.ai, Bitty speaks with the browser's own voice, if it has one for the language. */
+function browserVoice(){
+ const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return null;
+ let cb=()=>{},cur=null;S.getVoices();
+ return {
+  onState(f){cb=f},
+  stop(){cur=null;S.cancel();cb({state:'idle'})},
+  speak(text,o){
+   S.cancel();
+   const x=cur=new SpeechSynthesisUtterance(text),vs=S.getVoices().filter(v=>v.lang.toLowerCase().startsWith(o.language));
+   const want=o.language==='es'?/es[-_](mx|us)/i:/en[-_]us/i,v=vs.find(v=>want.test(v.lang)&&v.default)||vs.find(v=>want.test(v.lang))||vs[0];
+   if(v)x.voice=v;
+   x.lang=v?v.lang:o.language==='es'?'es-MX':'en-US';x.rate=o.rate||.9;
+   x.onstart=()=>{if(cur===x)cb({state:'speaking'})};
+   x.onend=x.onerror=()=>{if(cur===x)cb({state:'idle'})};
+   S.speak(x);return Promise.resolve();
+  }
+ };
+}
+use("tts").then(t=>{if(!t&&!window.claude)t=browserVoice();tts=t;if(!t)return;$('#spk').hidden=false;t.onState(({state})=>document.body.classList.toggle('talking',state==='speaking'))});
 use("dictation").then(d=>{dict=d;if(!d)return;if(tab==='ask'&&!brk)render();
  d.onPartial(({text})=>{const q=$('#q');if(q)q.value=base+text});
  d.onFinal(({text})=>{base+=text+' ';const q=$('#q');if(q)q.value=base});

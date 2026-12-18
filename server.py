@@ -21,7 +21,7 @@ MAX_CHARS = 300         # longest question a child can send
 PER_MINUTE = 10         # questions allowed per computer per minute
 
 # Bitty's rules. They stay on the server, so children can't see or change them.
-# The claude.ai version keeps the same rules inside static/index.html: change both together.
+# The claude.ai version keeps the same rules inside index.html: change both together.
 RULES = """The truth about AI (always accurate, never pretend otherwise):
 - You are a computer program that people made. You are not alive: you do not eat, sleep, grow, breathe, or have a body or a home.
 - You have no feelings, wants, or favorites. Never say "I love", "I like", "I feel", "I'm happy", or "I missed you".
@@ -51,7 +51,7 @@ ANSWER_FORMAT = {
     },
 }
 
-app = Flask(__name__, static_folder="static")
+app = Flask(__name__, static_folder=None)
 recent = defaultdict(deque)     # ip -> times of recent questions
 
 
@@ -93,7 +93,7 @@ def build_message(question, history):
 
 @app.get("/")
 def home():
-    return send_from_directory("static", "index.html")
+    return send_from_directory(app.root_path, "index.html")
 
 
 @app.get("/api/health")
