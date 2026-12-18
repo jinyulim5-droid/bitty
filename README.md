@@ -4,7 +4,7 @@ A classroom AI helper for children **ages 3 to 5**, used together with a grown-u
 
 Bitty is part of **Young Minds & Machines**, a proposed pre-K curriculum on AI and relationships. It is a prototype and has not yet been tested in classrooms.
 
-**Try it:** https://jinyulim5-droid.github.io/kidsai/
+**Try it:** https://jinyulim5-droid.github.io/bitty/
 
 This web version uses built-in answers. Live AI answers need the steps in "Run it on your computer" below.
 
