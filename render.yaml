@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bitty-classroom
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT server:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: BITTY_DEMO_CODE
+        sync: false
