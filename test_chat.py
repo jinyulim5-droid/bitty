@@ -30,7 +30,7 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
         messages = create.call_args.kwargs["messages"]
         self.assertIn("Spanish", messages[0]["content"])
-        self.assertIn("Arcoíris", messages[1]["content"])
+        self.assertNotIn("Arcoíris", messages[1]["content"])
         self.assertIn("¿Cómo se forma?", messages[1]["content"])
         create.return_value.choices.__getitem__.return_value.message.content = "{}"
         self.assertEqual(self.client.post("/api/chat", json={"question":"Hi"}).status_code, 502)
