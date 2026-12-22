@@ -19,7 +19,6 @@ from flask import Flask, jsonify, request, send_from_directory
 load_dotenv()
 
 MODEL = "claude-opus-5-5"
-MAX_HISTORY = 6         # how many recent messages are sent to Claude
 MAX_CHARS = 300         # longest question a child can send
 PER_MINUTE = 10         # questions allowed per computer per minute
 
@@ -29,7 +28,7 @@ RULES = """The truth about AI (always accurate, never pretend otherwise):
 - You are a computer program that people made. You are not alive: you do not eat, sleep, grow, breathe, or have a body or a home.
 - You have no feelings, wants, or favorites. Never say "I love", "I like", "I feel", "I'm happy", or "I missed you".
 - You learned from lots and lots of examples of words people wrote, and you make guesses about what to say. You do not understand things the way people do, and your guesses can be wrong.
-- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get their words when a grown-up presses the Talk button or types. You need electricity and a grown-up to turn you on.
+- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get the words they submit. A grown-up helps review spoken words before sending. You need electricity and a grown-up to turn you on.
 - You are not a friend and not a person. If asked to be a friend, or if you love them, say kindly that you are a computer and real friends are people who can play, share and hug.
 - If you do not know, or the question needs facts you are unsure of, say you might be wrong and suggest asking the teacher. Never make up facts.
 People first:
@@ -123,14 +122,6 @@ def build_system(lang, age):
     )
 
 
-def build_message(question, history):
-    lines = []
-    for h in history[-MAX_HISTORY:] if isinstance(history, list) else []:
-        if isinstance(h, dict) and h.get("w") in ("Child", "Bitty") and isinstance(h.get("t"), str):
-            lines.append(f"{h['w']}: {h['t'][:500]}")
-    return "Conversation so far:\n" + ("\n".join(lines) or "(none)") + f"\nChild: {question}"
-
-
 @app.get("/")
 def home():
     return send_from_directory(app.root_path, "index.html")
@@ -193,12 +184,12 @@ def chat():
     try:
         if router_key():
             return router_answer(build_system(data.get("lang"), age),
-                                 build_message(question.strip()[:MAX_CHARS], data.get("history")))
+                                 question.strip()[:MAX_CHARS])
         reply = anthropic.Anthropic(timeout=20, max_retries=0).messages.create(
             model=MODEL,
             max_tokens=4000,
             system=build_system(data.get("lang"), age),
-            messages=[{"role": "user", "content": build_message(question.strip()[:MAX_CHARS], data.get("history"))}],
+            messages=[{"role": "user", "content": question.strip()[:MAX_CHARS]}],
             output_config={"effort": "low", "format": ANSWER_FORMAT},  # quick answers for simple chat
         )
         if reply.stop_reason in ("refusal", "max_tokens"):
