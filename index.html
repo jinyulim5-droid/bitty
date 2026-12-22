@@ -419,7 +419,7 @@ const V={
   const log=`<div class="log" id="log">${chat.map((m,i)=>`<div class="msg ${m.w}${m.w==='bot'&&i===last?' now':''}">${esc(m.w==='bot'?lines(m.t):m.t)}</div>`).join('')}${busy?`<div class="msg bot now">${u('think')}</div>`:''}</div>`;
   if(brk)return log+`<div class="panel"><h3>${u('brk')}</h3><p>${u('brkT')}</p><p class="big">${L(brk)}</p><button class="go" data-a="unbrk">${u('brkB')}</button></div>`;
   return log+`<div class="chips">${CHIPS.map(k=>`<button data-a="chip" data-k="${k}" ${busy?'disabled':''}>${L(QA[k][0])}</button>`).join('')}</div>
-  <form class="row" id="form"><input id="q" autocomplete="off" placeholder="${esc(u(dict?'ph':'phN'))}" aria-label="${esc(u(dict?'ph':'phN'))}" ${busy?'disabled':''}>
+  <p class="note" role="status" id="chatStatus">${chatStatus()}</p><div id="access">${accessForm()}</div><form class="row" id="form"><input id="q" maxlength="300" autocomplete="off" placeholder="${esc(u(dict?'ph':'phN'))}" aria-label="${esc(u(dict?'ph':'phN'))}" ${busy?'disabled':''}>
   <button type="button" class="mic${listening?' on':''}" id="mic" data-a="mic" ${dict?'':'hidden'}>${listening?u('done'):u('talk')}</button>
   <button class="go" type="submit" ${busy?'disabled':''}>${u('askB')}</button></form>`;
  },
@@ -505,7 +505,11 @@ async function ask(q,key){
  busy=true;chat.push({w:'kid',t:q});render();say(u('think'),null,false);
  let out=null,flag=false;
  if(UNSAFE.some(r=>r.test(q))){out=[u('safe'),u('safeP')];flag=true}
- else if(key&&!sample){out=[L(QA[key][1]),L(QA[key][2])]}
+ else {
+ if(checking)await connected;
+ if(my!==sid)return;
+ failed=false;
+ if(key&&!sample){out=[L(QA[key][1]),L(QA[key][2])]}
  else if(sample){
   const transcript=hist.slice(-6).map(h=>h.w+': '+h.t).join('\n');
   const prompt=`You are Bitty, a cartoon robot helper in a pre-K classroom lesson for ${age?`a child who is ${age} years old`:'a group of children ages 3 to 5'}. A teacher sits with the children. Reply in ${lang==='es'?'Spanish (simple Latin American Spanish)':'English'}.
@@ -535,11 +539,15 @@ Child: ${q}`;
     flag=r.flag===true;
    }
   }catch(e){
+   if(my!==sid)return;
+   failed=true;
    if(e&&e.code==='rate_limited')out=[u('rest'),u('restP')];
    if(e&&e.code==='not_granted')sample=null;
   }
  }
  if(my!==sid)return;
+ if(sample&&!out)failed=true;
+ }
  if(!out){const k=key||match(q);out=[L(QA[k][1]),L(QA[k][2])]}
  chat.push({w:'bot',t:out[0]});hist.push({w:'Child',t:q},{w:'Bitty',t:out[0]});
  asked++;if(asked%4===0)brk=BRKQ[(asked/4-1)%BRKQ.length];
@@ -551,7 +559,7 @@ Child: ${q}`;
 }
 
 /* ---------- clicks ---------- */
-$('#act').addEventListener('submit',e=>{e.preventDefault();const q=$('#q');if(q)ask(q.value.trim())});
+$('#act').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='unlock'){unlockChat(e.target);return}const q=$('#q');if(q)ask(q.value.trim())});
 $('#act').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!b.dataset.a)return;
  if(!guard())return;
@@ -645,15 +653,67 @@ $('#start').addEventListener('click',()=>{
 });
 
 /* ---------- capabilities ---------- */
-use("sample").then(s=>{sample=s});
-/* Outside claude.ai (the GitHub version), questions go to server.py, which holds the API key and Bitty's rules. */
-if(!window.claude&&location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(h=>{
- if(h.ok)sample={local:async body=>{
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+// Set this to the HTTPS server origin before publishing to GitHub Pages.
+const publicServer='';
+const apiBase=location.hostname==='jinyulim5-droid.github.io'?publicServer:'';
+let checking=true, failed=false, locked=false, token='', accessError=null;
+try{token=sessionStorage.getItem('bitty-demo')||''}catch{}
+function accessForm(){
+ if(!locked)return '';
+ const label=L(['Professor demo code','Código de demostración']);
+ return `<form class="row" id="unlock"><input type="password" name="code" autocomplete="off" required aria-label="${label}" placeholder="${label}"><button class="go" type="submit">${L(['Unlock chat','Activar chat'])}</button></form>`;
+}
+function chatStatus(){
+ if(checking)return L(['Connecting… The first visit may take a minute.','Conectando… La primera visita puede tardar un minuto.']);
+ if(accessError)return L(accessError);
+ if(locked)return L(['Enter the demo code for custom replies. Preset answers are available now.','Ingresa el código para respuestas personalizadas. Puedes usar las respuestas guardadas.']);
+ if(failed)return L(['Live reply unavailable. Try again.','Sin respuesta en vivo. Inténtalo de nuevo.']);
+ return sample?L(['Live chat enabled. Leave out personal details.','Chat en vivo activo. No incluyas datos personales.']):
+ L(['Built-in answers only. Reload to reconnect.','Solo respuestas guardadas. Recarga para conectar.']);
+}
+function refreshAccess(){
+ const status=$('#chatStatus');
+ if(status)status.textContent=chatStatus();
+ if($('#access'))$('#access').innerHTML=accessForm();
+}
+function authHeaders(){return token?{Authorization:'Bearer '+token}:{}}
+function enableChat(){
+ locked=false;failed=false;
+ sample={local:async body=>{
+  const r=await fetch(apiBase+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body),signal:AbortSignal.timeout(95000)});
+  if(r.status===401){locked=true;sample=null}
   if(!r.ok)throw{code:r.status===429?'rate_limited':'server'};
   return r.json();
  }};
-}).catch(()=>{});
+}
+async function unlockChat(form){
+ const code=form.elements.code.value.trim();
+ form.querySelector('button').disabled=true;
+ try{
+  const r=await fetch(apiBase+'/api/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(90000)});
+  if(r.status===401)accessError=['Incorrect demo code. Try again.','Código incorrecto. Inténtalo de nuevo.'];
+  else if(r.status===429)accessError=['Try again in a minute.','Inténtalo en un minuto.'];
+  else{
+   if(!r.ok)throw Error();
+   token=(await r.json()).token;
+   try{sessionStorage.setItem('bitty-demo',token)}catch{}
+   accessError=null;enableChat();
+  }
+ }catch{accessError=['Could not connect. Try again.','No se pudo conectar. Inténtalo de nuevo.']}
+ refreshAccess();
+}
+async function connectChat(){
+ try{
+  if(window.claude){sample=await use('sample');return}
+  if(!location.protocol.startsWith('http')||(location.hostname==='jinyulim5-droid.github.io'&&!apiBase))return;
+  const health=await fetch(apiBase+'/api/health',{headers:authHeaders(),signal:AbortSignal.timeout(90000)});
+  if(!health.ok)return;
+  const h=await health.json();
+  if(h.ok){locked=h.locked;if(!locked)enableChat()}
+ }catch{sample=null}
+ finally{checking=false;refreshAccess()}
+}
+const connected=connectChat();
 /* Outside claude.ai, Bitty speaks with the browser's own voice, if it has one for the language. */
 function browserVoice(){
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return null;
