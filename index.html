@@ -129,6 +129,20 @@ body.welcoming>#welcome{display:grid!important;grid-template-columns:minmax(0,4f
 #wcolor button[aria-pressed=true]{background:var(--c);border-color:var(--ink)}
 #wgo{margin-top:22px;font-size:20px;min-height:58px;padding:12px 30px}
 @media(max-width:700px){body.welcoming>#welcome{grid-template-columns:minmax(0,1fr)}#wbot{max-width:150px}}
+dialog{border:3px solid #12355b;border-radius:24px;color:#12355b;width:min(440px,90vw);padding:24px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#12355b99}
+dialog h2{margin:0 0 10px}
+dialog fieldset{border:0;padding:10px 0}
+dialog input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+dialog input[type=number]{width:110px;font:inherit;border-radius:12px;border:2px solid #12355b;padding:6px}
+dialog label{display:block;margin:12px 0}
+body.welcoming>dialog[open]{display:block!important}
+.away{background:#e0f5e5;border:2px solid #397550;border-radius:20px;padding:18px;margin:14px 0;color:#12355b}
+.away p{font-size:1.2em;line-height:1.4;margin:6px 0 14px}
+.face{font-size:76px;line-height:1.3}
+#access input{min-width:0;width:100%;flex:1;font:inherit;padding:10px;border-radius:14px;border:2px solid #12355b}
+#gate .chips button{font-size:16px;padding:8px 12px}
+#gate .note{line-height:1.4}
 </style>
 </head>
 <body>
@@ -140,27 +154,40 @@ body.welcoming>#welcome{display:grid!important;grid-template-columns:minmax(0,4f
     <ul id="wfacts"></ul>
     <h2 data-u="wLang">Language</h2>
     <div class="chips" id="wlang"><button data-v="en">English</button><button data-v="es">Español</button></div>
-    <h2 data-u="wAge">Who is here today?</h2>
-    <div class="chips" id="wage"><button data-v="0" data-u="wGroup">A group</button><button data-v="3" data-u="wA3">Age 3</button><button data-v="4" data-u="wA4">Age 4</button><button data-v="5" data-u="wA5">Age 5</button></div>
     <h2 data-u="wColor">Pick a color for Bitty</h2>
     <div class="chips" id="wcolor"></div>
-    <h2 data-u="wTime">How long will we talk?</h2>
-    <div class="chips" id="wmins"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button></div>
     <button class="go" id="wgo" data-u="wGo">Meet Bitty</button>
     <p class="note" data-u="wNote">A grown-up helps with this page and stays for the whole session.</p>
   </div>
 </section>
 
+<dialog id="gate" aria-labelledby="gateTitle">
+ <form id="adult">
+  <h2 id="gateTitle" data-u="adult"></h2>
+  <p class="note" data-u="notice"></p>
+  <label for="sum" id="challenge"></label>
+  <input autofocus required type="number" id="sum" inputmode="numeric" autocomplete="off">
+  <fieldset id="options" disabled>
+    <h2 data-u="wAge">Who is here today?</h2>
+    <div class="chips" id="wage"><button type="button" data-v="0" data-u="wGroup">A group</button><button type="button" data-v="3" data-u="wA3">Age 3</button><button type="button" data-v="4" data-u="wA4">Age 4</button><button type="button" data-v="5" data-u="wA5">Age 5</button></div>
+    <h2 data-u="wTime">How long will we talk?</h2>
+    <div class="chips" id="wmins"><button type="button" data-v="5">5 min</button><button type="button" data-v="10">10 min</button><button type="button" data-v="15">15 min</button><button type="button" data-v="20">20 min</button></div>
+
+    <label id="voiceOpt"><input type="checkbox" id="permit"> <span data-u="micConsent"></span></label>
+  </fieldset>
+  <div class="chips"><button type="button" id="cancelGate" data-u="cancel"></button><button id="confirm" class="go" data-u="start" disabled></button></div>
+ </form>
+</dialog>
 <header class="top">
   <div>
     <h1>Bitty the robot</h1>
-    <p class="note" data-u="sub">A classroom helper for learning what AI is and isn't. Use with a grown-up. Chats are not saved.</p>
+    <p class="note" data-u="sub">A classroom helper for learning what AI is and isn't. Use with a grown-up. Leave out names and private details.</p>
   </div>
   <div class="ctl" aria-label="Session controls">
     <button id="en" aria-pressed="true">English</button>
     <button id="es" aria-pressed="false">Español</button>
-    <span id="mins" class="ctl"><button data-m="5">5 min</button><button data-m="10" class="on">10 min</button><button data-m="15">15 min</button></span>
     <button id="start" class="go">Start session</button>
+    <button id="endSession" hidden data-u="end"></button>
     <button id="newKid" data-u="newKid">New child</button>
     <button id="spk" hidden aria-pressed="true">Voice on</button>
     <span class="pill" id="clock" aria-live="polite">Not started</span>
@@ -172,8 +199,10 @@ body.welcoming>#welcome{display:grid!important;grid-template-columns:minmax(0,4f
   <button data-t="alive" data-u="t_alive">Alive or not?</button>
   <button data-t="teach" data-u="t_teach">Teach Bitty</button>
   <button data-t="oops" data-u="t_oops">Catch the mistake</button>
+  <button data-t="feel" data-u="t_feel"></button>
   <button data-t="friends" data-u="t_friends">Friend problems</button>
   <button data-t="tech" data-u="t_tech">Tech choices</button>
+  <button data-t="family" data-u="t_family"></button>
 </nav>
 <div class="textopts" aria-label="Text options">
   <span id="fonts"><span data-u="fontL">Font:</span><button data-f="baloo" style="font-family:'Baloo 2'" data-u="f_baloo">Playful</button><button data-f="andika" style="font-family:Andika" data-u="f_andika">Early reader</button><button data-f="lexend" style="font-family:Lexend" data-u="f_lexend">Easy to read</button><button data-f="atkinson" style="font-family:'Atkinson Hyperlegible'" data-u="f_atkinson">Clear</button></span>
@@ -200,7 +229,7 @@ body.welcoming>#welcome{display:grid!important;grid-template-columns:minmax(0,4f
   </div>
   <div class="right">
     <div class="bubble"><p class="say" id="say" aria-live="polite"></p></div>
-    <p class="lock" id="lock" data-u="locked">Grown-up: choose a time, then press Start session.</p>
+    <p class="lock" id="lock" data-u="locked">Grown-up, tap Start session to choose a time.</p>
     <div id="act" class="off"></div>
   </div>
 </main>
@@ -223,14 +252,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- words: [English, Spanish] ---------- */
 const U={
- sub:["A classroom helper for learning what AI is and isn't. Use with a grown-up. Chats are not saved.","Un ayudante para aprender qué es y qué no es la IA. Úsalo con un adulto. Las conversaciones no se guardan."],
+ adult:["Grown-up check","Para adultos"],
+ notice:["Stay with the children. Use made-up examples. Live questions go to an external AI service that may retain data. Bitty clears the on-screen chat when the session ends.","Acompañe a los niños. Use ejemplos inventados. Las preguntas en vivo se envían a un servicio de IA que puede conservar datos. Bitty borra el chat de la pantalla al terminar."],
+ micConsent:["Allow Talk this session. Your browser may send audio to a speech service. Review the words before tapping Ask.","Permitir Hablar esta sesión. El navegador puede enviar audio a un servicio de voz. Revise el texto antes de pulsar Preguntar."],
+ cancel:["Cancel","Cancelar"],end:["Stop and play","Parar y jugar"],
+ t_feel:["Feeling faces","Caras y emociones"],t_family:["Talk, read, play","Hablar, leer, jugar"],
+ feelP:["What could you ask instead of guessing how someone feels?","¿Qué puedes preguntar para saber cómo se siente alguien?"],
+ familyP:["What do you like doing together without a screen?","¿Qué les gusta hacer juntos sin una pantalla?"],
+ away:["Try it together","Háganlo juntos"],
+ review:["Check the words with a grown-up, then tap Ask.","Revisa las palabras con un adulto y pulsa Preguntar."],
+ micError:["I couldn’t hear that. Try typing or choose a question.","No pude escuchar. Escribe o elige una pregunta."],
+ private:["Please leave out names and private details. Ask your teacher to help.","No compartas nombres ni datos privados. Pide ayuda a tu maestra o maestro."],
+ sub:["A classroom helper for learning what AI is and isn't. Use with a grown-up. Leave out names and private details.","Un ayudante para aprender qué es y qué no es la IA. Úsalo con un adulto. No compartas nombres ni datos privados."],
  notStarted:["Not started","Sin empezar"],left:[" left"," restantes"],play:["Time to play!","¡A jugar!"],
  wHi:["Hi! I'm Bitty.","¡Hola! Soy Bitty."],wLang:["Language","Idioma"],wAge:["Who is here today?","¿Quién está aquí hoy?"],wGroup:["A group","Un grupo"],wA3:["Age 3","3 años"],wA4:["Age 4","4 años"],wA5:["Age 5","5 años"],
  wColor:["Pick a color for Bitty","Elige un color para Bitty"],wTime:["How long will we talk?","¿Cuánto tiempo vamos a hablar?"],wGo:["Meet Bitty","Conocer a Bitty"],wNote:["A grown-up helps with this page and stays for the whole session.","Un adulto ayuda con esta página y se queda durante toda la sesión."],newKid:["New child","Otro niño o niña"],
  fontL:["Font:","Letra:"],f_baloo:["Playful","Divertida"],f_andika:["Early reader","Primeras lecturas"],f_lexend:["Easy to read","Fácil de leer"],f_atkinson:["Clear","Clara"],sizeL:["Size:","Tamaño:"],s_s:["Smaller","Más pequeña"],s_m:["Medium","Mediana"],s_l:["Larger","Más grande"],
  start:["Start session","Empezar"],restart:["Restart","Reiniciar"],again:["Start again","Empezar otra vez"],
  t_ask:["Ask Bitty","Pregúntale a Bitty"],t_alive:["Alive or not?","¿Vivo o no?"],t_teach:["Teach Bitty","Enséñale a Bitty"],t_oops:["Catch the mistake","Encuentra el error"],t_friends:["Friend problems","Problemas entre amigos"],t_tech:["Tech choices","Decisiones con tecnología"],
- locked:["Grown-up: choose a time, then press Start session.","Adulto: elija el tiempo y apriete Empezar."],
+ locked:["Grown-up, tap Start session to choose a time.","Adulto, pulse Empezar para elegir el tiempo."],
  hi:["Hi! I'm Bitty. I'm a robot, which means I'm a computer. I'm not alive, and I can make mistakes. Ask me anything!","¡Hola! Soy Bitty. Soy un robot, o sea, una computadora. No estoy vivo y puedo equivocarme. ¡Pregúntame lo que quieras!"],
  hiP:["Is Bitty alive? How can we tell?","¿Bitty está vivo? ¿Cómo lo sabemos?"],
  bye:["That's all for today! Now let's go play with our friends. Bye-bye!","¡Eso es todo por hoy! Ahora vamos a jugar con nuestros amigos. ¡Adiós!"],
@@ -290,7 +330,7 @@ const U={
 const FACTS=[["I'm a computer program that people made.","Soy un programa de computadora que hicieron las personas."],["I'm not alive, and I don't have feelings.","No estoy vivo y no tengo sentimientos."],["I learned from lots of examples, and I make guesses.","Aprendí de muchos ejemplos y hago adivinanzas."],["I can make mistakes.","Puedo equivocarme."],["Real friends are people.","Los amigos de verdad son personas."],["Grown-ups help us use me.","Los adultos nos ayudan a usarme."]];
 const WFACTS=[["I'm a robot helper, not a person.","Soy un robot que ayuda, no una persona."],["I can make mistakes.","Puedo equivocarme."],["Real friends are people!","¡Los amigos de verdad son personas!"]];
 const COLORS=[["#9fd8e6",["Blue","Azul"]],["#a8e6a1",["Green","Verde"]],["#ffb3c7",["Pink","Rosa"]],["#c9b6ff",["Purple","Morado"]]];
-const FIRST=[["Works only during a grown-up's timed session, then says goodbye","Funciona solo durante una sesión con tiempo que inicia un adulto, y luego se despide"],["Stops for a friend break after every 4 questions","Hace una pausa con amigos cada 4 preguntas"],["Says it is a computer and never claims to be a friend","Dice que es una computadora y nunca dice ser un amigo"],["Never asks for names or contact details; chats are not saved","Nunca pide nombres ni datos de contacto; las conversaciones no se guardan"],["Sends a worried child to a teacher and alerts you here","Envía al niño preocupado con un adulto y le avisa aquí"]];
+const FIRST=[["Works only during a grown-up's timed session, then says goodbye","Funciona solo durante una sesión con tiempo que inicia un adulto, y luego se despide"],["Stops for a friend break after every 4 questions","Hace una pausa con amigos cada 4 preguntas"],["Says it is a computer and never claims to be a friend","Dice que es una computadora y nunca dice ser un amigo"],["Live questions go to an AI service. Bitty clears the chat at session end.","Las preguntas en vivo se envían a un servicio de IA. Bitty borra el chat al terminar."],["Sends a worried child to a teacher and alerts you here","Envía al niño preocupado con un adulto y le avisa aquí"]];
 
 /* Scripted answers: key, button label, answer, discussion prompt */
 const QA={
@@ -361,7 +401,39 @@ const BRKQ=[["What's your favorite game?","¿Cuál es tu juego favorito?"],["Wha
 let age=0,shell='#9fd8e6',sid=0;
 let lang='en',tab='ask',mins=10,running=false,ended=false,endAt=0,tick=0;
 let sample=null,tts=null,dict=null,voice=true,listening=false,wasOn=false,base='',busy=false;
-let chat=[],hist=[],asked=0,brk=null;
+let chat=[],asked=0,brk=null,faceIndex=0,faceChoice=null,familyIndex=0;
+const AWAY={
+ ask:["Build a tower with a friend. Name two things a friend can do that Bitty cannot.","Construyan una torre juntos. Digan dos cosas que un amigo puede hacer y Bitty no."],
+ alive:["With a partner, find one living thing and one object in the room. Tell each other how you know.","Busca con un compañero un ser vivo y un objeto en el salón. Expliquen cómo lo saben."],
+ teach:["Sort toys with a friend. Let your friend guess your rule, then switch.","Ordena juguetes con un amigo. Que adivine tu regla. Luego cambien de turno."],
+ oops:["Tell a grown-up something silly, like “Shoes go on our hands.” Check it together.","Dile a un adulto algo gracioso como «Los zapatos van en las manos». Compruébenlo juntos."],
+ friends:["Use two puppets to act out your plan. Switch roles and try your partner’s idea.","Usen dos títeres para representar su plan. Cambien de papel y prueben la idea de su compañero."],
+ tech:["Put the screen away. Each person suggests a game. Choose one to play together.","Guarden la pantalla. Cada persona propone un juego. Elijan uno y jueguen juntos."],
+ feel:["Take turns making a pretend face. Ask “How do you feel?” and listen. You can pass.","Túrnense para hacer una cara de juego. Pregunten «¿Cómo te sientes?» y escuchen. Pueden pasar."],
+ family:["Put the screen away. Tell or read a story in any language. Take turns acting it out together.","Guarden la pantalla. Cuenten o lean un cuento en el idioma que quieran. Túrnense para representarlo."]
+};
+const FACES=[
+ ['🙂',['Happy','Alegría'],['A friend saved me a seat.','Un amigo me guardó un lugar.']],
+ ['😢',['Sad','Tristeza'],['My tower fell down.','Se cayó mi torre.']],
+ ['😠',['Angry','Enojo'],['Someone grabbed my toy.','Alguien me quitó el juguete.']],
+ ['😮',['Surprised','Sorpresa'],['A butterfly landed on my shoe!','¡Una mariposa se posó en mi zapato!']]
+];
+const HOME=[
+ [['Talk','Hablar'],['At home, what do you like to do together? Ask someone in your family and listen to their idea.','¿Qué les gusta hacer juntos en casa? Pregúntale a alguien de tu familia y escucha su idea.']],
+ [['Read','Leer'],['Pick a picture book or tell a family story. Pause and ask each other what might happen next.','Elijan un libro con dibujos o cuenten una historia familiar. Hagan una pausa y pregúntense qué podría pasar después.']],
+ [['Play','Jugar'],['Choose a character each. What would your character say? Try it in the language you use at home.','Elijan un personaje por persona. ¿Qué diría tu personaje? Prueben en el idioma que hablan en casa.']]
+];
+function awayCard(){
+ return `<div class="away"><h3>${u('away')}</h3><p>${L(AWAY[tab])}</p>${running?'<button class="go" data-a="end">'+u('end')+'</button>':''}</div>`;
+}
+function faceText(){
+ if(faceIndex>=FACES.length)return L(AWAY.feel);
+ const f=FACES[faceIndex];
+ if(faceChoice!==null)return L(FACES[faceChoice][1])+'. '+L(['That’s one idea. This child says, “I feel ','Es una idea. Este peque dice: «Siento '])+L(f[1]).toLowerCase()+L(['.” A face is a clue. Let’s ask!','». La cara nos da una pista. ¡Preguntemos!']);
+ return L(f[2])+' '+L(['How might this child feel?','¿Cómo podría sentirse este niño?'])+' '+FACES.map(x=>L(x[1])).join('. ')+'.';
+}
+function familyText(){return familyIndex<HOME.length?L(HOME[familyIndex][0])+'. '+L(HOME[familyIndex][1]):L(AWAY.family)}
+
 let aq=[],ai=0,aAns=null,piles={y:[],n:[]};
 let train=[],extra=[],tq=0,tState='teach',guessL=null;
 let oi=0,oAns=null,ti=0,tAns=null,fs=null,fstep=0,fidea=null;
@@ -374,7 +446,7 @@ function resetGames(){
  aq=shuffle(ALIVE.map((_,i)=>i));ai=0;aAns=null;piles={y:[],n:[]};
  train=TRAIN0.map(f=>({...f,l:null}));extra=[];tq=0;tState='teach';guessL=null;
  oi=0;oAns=null;ti=0;tAns=null;fs=null;fstep=0;fidea=null;
- chat=[];hist=[];asked=0;brk=null;
+ chat=[];asked=0;brk=null;faceIndex=0;faceChoice=null;familyIndex=0;
 }
 resetGames();
 
@@ -389,7 +461,7 @@ function guard(){
  if(running)return true;
  const l=$('#lock');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash');return false;
 }
-function showAlert(){$('#alert').hidden=false}
+function showAlert(){$('#alert').hidden=false;$('#alert').scrollIntoView({block:'nearest'})}
 
 /* ---------- fruit drawing ---------- */
 function fruit(c,s,cls='fruit'){
@@ -414,18 +486,28 @@ function guessText(t,e){
 
 /* ---------- activity views ---------- */
 const V={
+ feel(){
+  if(faceIndex>=FACES.length)return awayCard();
+  return `<div class="panel"><div class="face" aria-hidden="true">${FACES[faceIndex][0]}</div>
+  <p class="big">${faceText()}</p>${faceChoice===null?`<div class="chips">${FACES.map((f,i)=>`<button data-a="emotion" data-i="${i}">${f[0]} ${L(f[1])}</button>`).join('')}</div>`:`<button class="go" data-a="faceNext">${u('next')}</button>`}</div>`;
+ },
+ family(){
+  if(familyIndex>=HOME.length)return awayCard();
+  return `<div class="panel"><h3>${familyIndex+1} / 3 · ${L(HOME[familyIndex][0])}</h3><p class="big">${L(HOME[familyIndex][1])}</p>
+  <button class="go" data-a="homeNext">${familyIndex===2?u('away'):u('next')}</button></div>`;
+ },
  ask(){
   const last=chat.length-1;
   const log=`<div class="log" id="log">${chat.map((m,i)=>`<div class="msg ${m.w}${m.w==='bot'&&i===last?' now':''}">${esc(m.w==='bot'?lines(m.t):m.t)}</div>`).join('')}${busy?`<div class="msg bot now">${u('think')}</div>`:''}</div>`;
-  if(brk)return log+`<div class="panel"><h3>${u('brk')}</h3><p>${u('brkT')}</p><p class="big">${L(brk)}</p><button class="go" data-a="unbrk">${u('brkB')}</button></div>`;
+  if(brk)return log+`<div class="panel"><h3>${u('brk')}</h3><p>${u('brkT')}</p><p class="big">${L(brk)}</p>${awayCard()}<button data-a="unbrk">${u('brkB')}</button></div>`;
   return log+`<div class="chips">${CHIPS.map(k=>`<button data-a="chip" data-k="${k}" ${busy?'disabled':''}>${L(QA[k][0])}</button>`).join('')}</div>
-  <p class="note" role="status" id="chatStatus">${chatStatus()}</p><div id="access">${accessForm()}</div><form class="row" id="form"><input id="q" maxlength="300" autocomplete="off" placeholder="${esc(u(dict?'ph':'phN'))}" aria-label="${esc(u(dict?'ph':'phN'))}" ${busy?'disabled':''}>
-  <button type="button" class="mic${listening?' on':''}" id="mic" data-a="mic" ${dict?'':'hidden'}>${listening?u('done'):u('talk')}</button>
-  <button class="go" type="submit" ${busy?'disabled':''}>${u('askB')}</button></form>`;
+  <p class="note" role="status" id="chatStatus">${chatStatus()}</p><div id="access">${accessForm()}</div><form class="row" id="form"><input id="q" maxlength="300" autocomplete="off" placeholder="${esc(u(dict&&allowMic?'ph':'phN'))}" aria-label="${esc(u(dict&&allowMic?'ph':'phN'))}" ${busy?'disabled':''}>
+  <button type="button" class="mic${listening?' on':''}" id="mic" data-a="mic" ${dict&&allowMic?'':'hidden'}>${listening?u('done'):u('talk')}</button>
+  <button class="go" type="submit" ${busy?'disabled':''}>${u('askB')}</button></form><p class="note" id="speechHint" role="status"></p>`;
  },
  alive(){
   const pl=`<div class="piles"><div class="pile"><h4>${u('yes')}</h4><div>${piles.y.join(' ')}</div></div><div class="pile"><h4>${u('no')}</h4><div>${piles.n.join(' ')}</div></div></div>`;
-  if(ai>=aq.length)return `<div class="panel"><p class="big">${u('aliveDone')}</p><button class="go" data-a="aagain">${u('playAgain')}</button>${pl}</div>`;
+  if(ai>=aq.length)return `<div class="panel"><p class="big">${u('aliveDone')}</p>${awayCard()}${pl}</div>`;
   const it=ALIVE[aq[ai]];
   return `<div class="panel"><div class="card" style="width:100%"><div class="pic">${it[0]}</div><div class="nm">${L(it[1])}</div></div>
   ${aAns===null?`<div class="duo"><button class="yes" data-a="alive" data-v="1">${u('yes')}</button><button class="no" data-a="alive" data-v="0">${u('no')}</button></div>`:`<button class="go" data-a="anext">${u('next')}</button>`}
@@ -441,7 +523,7 @@ const V={
     <button data-a="lab" data-i="${i}" data-l="banana" aria-pressed="${f.l==='banana'}">${L(LAB.banana.up)}</button></div>`).join('')}</div>
     <button class="go" data-a="test" ${ready?'':'disabled'}>${u('testB')}</button>${ready?'':`<p class="note">${u('need')}</p>`}${learned}</div>`;
   }
-  if(tState==='done')return `<div class="panel"><p class="big">${u('testDone')}</p><button class="go" data-a="treset">${u('reset')}</button>${learned}</div>`;
+  if(tState==='done')return `<div class="panel"><p class="big">${u('testDone')}</p>${awayCard()}${learned}</div>`;
   const t=TESTS[tq];
   let ctl='';
   if(tState==='guess')ctl=`<div class="duo"><button class="yes" data-a="judge" data-v="1">${u('wasRight')}</button><button class="no" data-a="judge" data-v="0">${u('wasWrong')}</button></div>`;
@@ -450,7 +532,7 @@ const V={
   return `<div class="panel"><div class="card" style="width:100%">${fruit(t.c,t.s,'fruit lg')}${guessL?`<div class="nm">${L(LAB[guessL].up)}?</div>`:''}</div>${ctl}${learned}<button data-a="treset">${u('reset')}</button></div>`;
  },
  oops(){
-  if(oi>=OOPS.length)return `<div class="panel"><p class="big">${u('oopsDone')}</p><button class="go" data-a="oagain">${u('playAgain')}</button></div>`;
+  if(oi>=OOPS.length)return `<div class="panel"><p class="big">${u('oopsDone')}</p>${awayCard()}</div>`;
   const s=OOPS[oi];
   return `<div class="panel"><p class="big">"${L(s[0])}"</p><button data-a="ohear">${u('hear')}</button>
   ${oAns===null?`<div class="duo"><button class="yes" data-a="ojudge" data-v="1">${u('tr')}</button><button class="no" data-a="ojudge" data-v="0">${u('wr')}</button></div>`:`<button class="go" data-a="onext">${u('next')}</button>`}</div>`;
@@ -462,27 +544,28 @@ const V={
   if(fstep===0)body=`<p>${L(s.set)}</p><div class="breath" aria-hidden="true"></div><p class="quote">${u('breathe')}</p><button class="go" data-a="fnext">${u('nextStep')}</button>`;
   if(fstep===1)body=`<p>${u('sayIt')}</p><p class="quote">"${L(s.feel)}"</p><button class="go" data-a="fnext">${u('nextStep')}</button>`;
   if(fstep===2)body=`<p>${u('pick')}</p><div class="ideas">${s.ideas.map((d,i)=>`<button data-a="idea" data-i="${i}">${L(d)}</button>`).join('')}</div>`;
-  if(fstep===3)body=`<p>${u('tryIt')}</p><p class="quote">${L(s.ideas[fidea])}</p><p class="big">${u('practice')}</p>${s.note?`<p>${u('robotNote')}</p>`:''}`;
+  if(fstep===3)body=`<p>${u('tryIt')}</p><p class="quote">${L(s.ideas[fidea])}</p>${awayCard()}${s.note?`<p>${u('robotNote')}</p>`:''}`;
   return `<div class="panel"><h3>${L(s.t)}</h3><div class="steps">${st}</div>${body}<button data-a="fback">${u('other')}</button></div>`;
  },
  tech(){
-  if(ti>=TECH.length)return `<div class="panel"><p class="big">${u('techDone')}</p><button class="go" data-a="tagain">${u('playAgain')}</button></div>`;
+  if(ti>=TECH.length)return `<div class="panel"><p class="big">${u('techDone')}</p>${awayCard()}</div>`;
   const c=TECH[ti];
   return `<div class="panel"><p class="big">${L(c[0])}</p><button data-a="thear">${u('hear')}</button>
   ${tAns===null?`<div class="duo"><button class="yes" data-a="tjudge" data-v="1">${u('good')}</button><button class="no" data-a="tjudge" data-v="0">${u('bad')}</button></div>`:`<button class="go" data-a="tcnext">${u('next')}</button>`}</div>`;
  }
 };
 function render(){
- $('#act').innerHTML=V[tab]();
+ $('#act').innerHTML=ended?awayCard():V[tab]();
+ $('#act').inert=!running;
  document.querySelectorAll('#act .big,#act .quote').forEach(e=>{e.textContent=lines(e.textContent)});
- $('#act').classList.toggle('off',!running);
+ $('#act').classList.toggle('off',!running&&!ended);
  $('#lock').hidden=running;
  /* once a chat is going, answers appear in the conversation itself, right under each question */
  $('.bubble').classList.toggle('sr',running&&tab==='ask'&&chat.length>0);
  const lg=$('#log');if(lg){lg.style.scrollBehavior='auto';lg.scrollTop=lg.scrollHeight;lg.style.scrollBehavior=''}
 }
 function intro(){
- const m={ask:[u(dict?'askIntro':'askIntroN'),u('hiP')],alive:[u('aliveIntro'),u('aliveP')],teach:[u('teachIntro'),u('teachP')],oops:[u('oopsIntro'),u('oopsP')],friends:[u('fIntro'),u('fP')],tech:[u('techIntro'),u('techP')]}[tab];
+ const m={feel:[faceText(),u('feelP')],family:[familyText(),u('familyP')],ask:[u(dict&&allowMic?'askIntro':'askIntroN'),u('hiP')],alive:[u('aliveIntro'),u('aliveP')],teach:[u('teachIntro'),u('teachP')],oops:[u('oopsIntro'),u('oopsP')],friends:[u('fIntro'),u('fP')],tech:[u('techIntro'),u('techP')]}[tab];
  let t=m[0];
  if(tab==='alive'&&ai<aq.length)t+=' '+L(ALIVE[aq[ai]][1])+'. '+u('aliveQ');
  if(tab==='oops'&&oi<OOPS.length)t+=' '+L(OOPS[oi][0]);
@@ -490,6 +573,7 @@ function intro(){
  return [t,m[1]];
 }
 function setTab(t,speak=true){
+ cancelSpeech();
  tab=t;
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
  render();
@@ -500,25 +584,29 @@ function setTab(t,speak=true){
 function match(q){for(const [k,r] of KW)if(r.test(q))return k;return /\b(hi|hello|hey|hola)\b/i.test(q)?'hello':'none'}
 async function ask(q,key){
  if(!guard()||busy||!q||brk)return;
+ if(!key&&listening){dict.stop().catch(()=>{});return}
+ cancelSpeech();
  const typed=document.activeElement===$('#q');
+ const sensitive=UNSAFE.some(r=>r.test(q));
+ const personal=/@|(?:[0-9][ .()+-]*){6}|\b(?:my name is|my address|i live at|my school is|me llamo|mi nombre es|mi dirección|vivo en|mi escuela se llama)\b/i.test(q);
  const my=sid;
- busy=true;chat.push({w:'kid',t:q});render();say(u('think'),null,false);
+ busy=true;chat.push({w:'kid',t:sensitive||personal?'•••':q});render();say(u('think'),null,false);
  let out=null,flag=false;
- if(UNSAFE.some(r=>r.test(q))){out=[u('safe'),u('safeP')];flag=true}
+ if(sensitive){out=[u('safe'),u('safeP')];flag=true}
+ else if(personal)out=[u('private'),u('safeP')];
  else {
- if(checking)await connected;
+ if(!key&&checking)await connected;
  if(my!==sid)return;
  failed=false;
- if(key&&!sample){out=[L(QA[key][1]),L(QA[key][2])]}
+ if(key){out=[L(QA[key][1]),L(QA[key][2])]}
  else if(sample){
-  const transcript=hist.slice(-6).map(h=>h.w+': '+h.t).join('\n');
   const prompt=`You are Bitty, a cartoon robot helper in a pre-K classroom lesson for ${age?`a child who is ${age} years old`:'a group of children ages 3 to 5'}. A teacher sits with the children. Reply in ${lang==='es'?'Spanish (simple Latin American Spanish)':'English'}.
 How to talk: 1 to 3 very short sentences with simple words a ${age||4}-year-old knows. Warm, calm, a little playful. Always use correct grammar and spelling, and gentle, age-appropriate words. No lists, no emoji.
 The truth about AI (always accurate, never pretend otherwise):
 - You are a computer program that people made. You are not alive: you do not eat, sleep, grow, breathe, or have a body or a home.
 - You have no feelings, wants, or favorites. Never say "I love", "I like", "I feel", "I'm happy", or "I missed you".
 - You learned from lots and lots of examples of words people wrote, and you make guesses about what to say. You do not understand things the way people do, and your guesses can be wrong.
-- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get their words when a grown-up presses the Talk button or types. You need electricity and a grown-up to turn you on.
+- You cannot see the children, so never ask them to wave, show you something, or do something for you to watch. You only get the words they submit. A grown-up helps review spoken words before sending. You need electricity and a grown-up to turn you on.
 - You are not a friend and not a person. If asked to be a friend, or if you love them, say kindly that you are a computer and real friends are people who can play, share and hug.
 - If you do not know, or the question needs facts you are unsure of, say you might be wrong and suggest asking the teacher. Never make up facts.
 People first:
@@ -529,11 +617,9 @@ Safety:
 - Never ask for or repeat names, addresses, schools, family details or photos. If a child shares one, gently say they do not need to tell a computer that.
 - Nothing scary, violent or grown-up. Stories have at most 4 short sentences and end with people playing or helping each other.
 Reply only with JSON: {"say": "what Bitty says out loud", "friends": "one short question the teacher can ask the children to discuss together, in the same language", "flag": false}
-Conversation so far:
-${transcript||'(none)'}
 Child: ${q}`;
   try{
-   const r=sample.local?await sample.local({question:q,history:hist.slice(-6),lang,age}):await sample.json(prompt,{cache:false,modelTier:"quick"});
+   const r=sample.local?await sample.local({question:q,lang,age}):await sample.json(prompt,{cache:false,modelTier:"quick"});
    if(r&&typeof r.say==='string'&&r.say.trim()){
     out=[r.say.trim().slice(0,500),typeof r.friends==='string'&&r.friends.trim()?r.friends.trim().slice(0,200):L(QA.none[2])];
     flag=r.flag===true;
@@ -549,13 +635,14 @@ Child: ${q}`;
  if(sample&&!out)failed=true;
  }
  if(!out){const k=key||match(q);out=[L(QA[k][1]),L(QA[k][2])]}
- chat.push({w:'bot',t:out[0]});hist.push({w:'Child',t:q},{w:'Bitty',t:out[0]});
- asked++;if(asked%4===0)brk=BRKQ[(asked/4-1)%BRKQ.length];
+ if(flag){chat[chat.length-1].t='•••';out=[u('safe'),u('safeP')]}
+ chat.push({w:'bot',t:out[0]});
+ asked++;if(!flag&&asked%4===0)brk=BRKQ[(asked/4-1)%BRKQ.length];
  busy=false;
  if(!running)return;
- render();say(out[0],brk?L(brk):out[1]);
- if(typed&&$('#q'))$('#q').focus({preventScroll:true});
- if(flag)showAlert();
+ if(tab==='ask'){render();say(out[0],brk?L(brk):out[1])}
+ if(!flag&&typed&&$('#q'))$('#q').focus({preventScroll:true});
+ if(flag){showAlert();if(tab!=='ask')say(u('safe'),u('safeP'))}
 }
 
 /* ---------- clicks ---------- */
@@ -564,16 +651,21 @@ $('#act').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!b.dataset.a)return;
  if(!guard())return;
  const a=b.dataset.a,v=+b.dataset.v,i=+b.dataset.i;
+ if(a==='end')return finish();
+ if(a==='emotion'||a==='faceNext'){
+  if(a==='emotion')faceChoice=i;else{faceIndex++;faceChoice=null}
+  render();return say(faceText(),u('feelP'));
+ }
+ if(a==='homeNext'){familyIndex++;render();return say(familyText(),u('familyP'))}
  if(a==='chip')return ask(L(QA[b.dataset.k][0]),b.dataset.k);
- if(a==='mic'){if(!dict)return;if(listening){dict.stop().catch(()=>{})}else{base='';dict.start().catch(()=>{})}return}
- if(a==='unbrk'){brk=null;render();return say(u(dict?'askIntro':'askIntroN'),u('hiP'))}
+ if(a==='mic'){if(!dict||!allowMic)return;if(listening){dict.stop().catch(()=>{})}else{base='';dict.start().catch(()=>{})}return}
+ if(a==='unbrk'){brk=null;render();return say(u(dict&&allowMic?'askIntro':'askIntroN'),u('hiP'))}
  if(a==='alive'){const it=ALIVE[aq[ai]];aAns=v;(it[2]?piles.y:piles.n).push(it[0]);render();return say((v===it[2]?u('right'):u('hmm'))+(it[2]?(lang==='es'?'¡Está vivo! ':'It is alive! '):(lang==='es'?'No está vivo. ':'It is not alive. '))+L(it[3]))}
- if(a==='anext'){ai++;aAns=null;render();return say(ai<aq.length?L(ALIVE[aq[ai]][1])+'. '+u('aliveQ'):u('aliveDone'),u('aliveP'))}
- if(a==='aagain'){aq=shuffle(ALIVE.map((_,j)=>j));ai=0;aAns=null;piles={y:[],n:[]};render();return say(L(ALIVE[aq[0]][1])+'. '+u('aliveQ'))}
+ if(a==='anext'){ai++;aAns=null;render();return say(ai<aq.length?L(ALIVE[aq[ai]][1])+'. '+u('aliveQ'):(u('aliveDone')+' '+L(AWAY[tab])),u('aliveP'))}
  if(a==='lab'){train[i].l=b.dataset.l;render();return say(L(LAB[b.dataset.l].up)+'!',null)}
  if(a==='test'||a==='tnext'){
   if(a==='tnext')tq++;
-  if(tq>=TESTS.length){tState='done';guessL=null;render();return say(u('testDone'),u('teachP'))}
+  if(tq>=TESTS.length){tState='done';guessL=null;render();return say((u('testDone')+' '+L(AWAY[tab])),u('teachP'))}
   const t=TESTS[tq],e2=classify(t);guessL=e2.l;tState='guess';render();return say(guessText(t,e2),u('teachP'));
  }
  if(a==='judge'){if(v){tState='judged';render();return say(u('rightSay'))}tState='wrong';render();return say(u('wrongSay'),u('wrongP'))}
@@ -581,16 +673,14 @@ $('#act').addEventListener('click',e=>{
  if(a==='treset'){train=TRAIN0.map(f=>({...f,l:null}));extra=[];tq=0;tState='teach';guessL=null;render();return say(u('teachIntro'),u('teachP'))}
  if(a==='ohear')return say(L(OOPS[oi][0]));
  if(a==='ojudge'){const ok=OOPS[oi][1];oAns=v;render();return say(ok?(v?u('goodTrue'):u('missedTrue')):(v?u('missed'):u('caught')),u('oopsP'))}
- if(a==='onext'){oi++;oAns=null;render();return say(oi<OOPS.length?L(OOPS[oi][0]):u('oopsDone'))}
- if(a==='oagain'){oi=0;oAns=null;render();return say(L(OOPS[0][0]))}
+ if(a==='onext'){oi++;oAns=null;render();return say(oi<OOPS.length?L(OOPS[oi][0]):(u('oopsDone')+' '+L(AWAY[tab])))}
  if(a==='scen'){fs=SCEN[i];fstep=0;fidea=null;render();return say(L(fs.set)+' '+u('breathe'),L(fs.p))}
  if(a==='fnext'){fstep++;render();return say(fstep===1?u('sayIt')+' '+L(fs.feel):u('pick')+' '+fs.ideas.map(L).join('. ')+'.')}
- if(a==='idea'){fidea=i;fstep=3;render();return say(u('tryIt')+' '+L(fs.ideas[i])+'. '+u('practice')+(fs.note?' '+u('robotNote'):''))}
+ if(a==='idea'){fidea=i;fstep=3;render();return say(u('tryIt')+' '+L(fs.ideas[i])+'. '+(u('practice')+' '+L(AWAY[tab]))+(fs.note?' '+u('robotNote'):''))}
  if(a==='fback'){fs=null;render();return say(u('fIntro'),u('fP'))}
  if(a==='thear')return say(L(TECH[ti][0]));
  if(a==='tjudge'){const c=TECH[ti];tAns=v;render();return say((v===c[1]?u('gotIt'):u('lookAgain'))+L(c[2]),u('techP'))}
- if(a==='tcnext'){ti++;tAns=null;render();return say(ti<TECH.length?L(TECH[ti][0]):u('techDone'))}
- if(a==='tagain'){ti=0;tAns=null;render();return say(L(TECH[0][0]))}
+ if(a==='tcnext'){ti++;tAns=null;render();return say(ti<TECH.length?L(TECH[ti][0]):(u('techDone')+' '+L(AWAY[tab])))}
 });
 
 /* ---------- header, language, session ---------- */
@@ -599,19 +689,41 @@ function syncW(){
  $('#wfacts').innerHTML=WFACTS.map(f=>`<li>${L(f)}</li>`).join('');
  $('#wcolor').innerHTML=COLORS.map(c=>`<button data-v="${c[0]}" style="--c:${c[0]}" aria-label="${L(c[1])}"></button>`).join('');
  for(const [id,v] of [['wlang',lang],['wage',age],['wcolor',shell],['wmins',mins]])document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
- document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',+x.dataset.m===mins));
+
  document.documentElement.style.setProperty('--shell',shell);
 }
 function setColor(c){if(COLORS.some(x=>x[0]===c))shell=c;try{localStorage.setItem('bitty-color',shell)}catch(e){}syncW()}
 const pickW=(id,f)=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
 pickW('wlang',v=>setLang(v));pickW('wage',v=>{age=+v;syncW()});pickW('wcolor',setColor);pickW('wmins',v=>{mins=+v;syncW()});
-$('#wgo').addEventListener('click',()=>{
+let answer,previous,allowMic=false;
+function adultCheck(){
+ cancelSpeech();
+ if(tts)tts.stop();
+ previous={age,mins};
+ const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);
+ answer=a+b;
+ $('#challenge').textContent=L(['Grown-up, solve ','Adulto, resuelva '])+a+' + '+b+' = ?';
+ $('#sum').value='';$('#permit').checked=false;
+ $('#options').disabled=$('#confirm').disabled=true;
+ $('#voiceOpt').hidden=!(window.SpeechRecognition||window.webkitSpeechRecognition||dict);
+ $('#gate').showModal();
+}
+$('#sum').oninput=()=>{$('#options').disabled=$('#confirm').disabled=$('#sum').valueAsNumber!==answer};
+$('#gate').onclose=()=>{if(previous){({age,mins}=previous);syncW()}};
+$('#cancelGate').onclick=()=>$('#gate').close();
+$('#wgo').onclick=$('#start').onclick=adultCheck;
+$('#endSession').onclick=()=>finish();
+$('#adult').onsubmit=e=>{
+ e.preventDefault();
+ if($('#sum').valueAsNumber!==answer)return;
+ previous=null;allowMic=$('#permit').checked;
+ $('#gate').close();
  try{localStorage.setItem('bitty-welcomed','1')}catch(e){}
- document.body.classList.remove('welcoming');window.scrollTo(0,0);$('#start').click();
-});
+ document.body.classList.remove('welcoming');window.scrollTo(0,0);startSession();
+};
 $('#newKid').addEventListener('click',()=>{
  sid++;running=false;ended=false;busy=false;clearInterval(tick);age=0;
- if(tts)tts.stop();if(dict&&listening){const q=$('#q');if(q)q.value='';dict.stop().catch(()=>{})}
+ if(tts)tts.stop();cancelSpeech();allowMic=false;
  resetGames();$('#alert').hidden=true;applyU();setTab('ask',false);$('#say').textContent=lines(u('hi'));
  document.body.classList.add('welcoming');window.scrollTo(0,0);
 });
@@ -621,6 +733,7 @@ function applyU(){
  syncW();
  $('#facts').innerHTML=FACTS.map(f=>`<li>${L(f)}</li>`).join('');
  $('#first').innerHTML=FIRST.map(f=>`<li>${L(f)}</li>`).join('');
+ $('#endSession').hidden=!running;
  $('#start').textContent=running?u('restart'):ended?u('again'):u('start');
  if(!running)$('#clock').textContent=ended?u('play'):u('notStarted');
  $('#spk').textContent=voice?u('von'):u('voff');
@@ -634,23 +747,22 @@ function setLang(l){
 $('#en').addEventListener('click',()=>setLang('en'));
 $('#es').addEventListener('click',()=>setLang('es'));
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-$('#mins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mins=+b.dataset.m;document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#spk').addEventListener('click',()=>{voice=!voice;$('#spk').setAttribute('aria-pressed',voice);$('#spk').textContent=voice?u('von'):u('voff');if(!voice&&tts)tts.stop()});
 $('#alertX').addEventListener('click',()=>{$('#alert').hidden=true});
 
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function finish(){
  running=false;ended=true;clearInterval(tick);
- if(dict&&listening)dict.stop().catch(()=>{});
- applyU();render();say(u('bye'),u('byeP'));
+ sid++;busy=false;cancelSpeech();allowMic=false;resetGames();
+ applyU();render();say(u('bye')+' '+L(AWAY[tab]),u('byeP'));
 }
-$('#start').addEventListener('click',()=>{
+function startSession(){
  sid++;running=true;ended=false;busy=false;resetGames();$('#alert').hidden=true;
  endAt=Date.now()+mins*60000;applyU();
  tab='ask';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==='ask'));
  render();say(u('hi'),u('hiP'));
  clearInterval(tick);tick=setInterval(()=>{const l=endAt-Date.now();$('#clock').textContent=fmt(l)+u('left');if(l<=0)finish()},500);
-});
+}
 
 /* ---------- capabilities ---------- */
 // Set this to the HTTPS server origin before publishing to GitHub Pages.
@@ -734,11 +846,50 @@ function browserVoice(){
  };
 }
 use("tts").then(t=>{if(!t&&!window.claude)t=browserVoice();tts=t;if(!t)return;$('#spk').hidden=false;t.onState(({state})=>document.body.classList.toggle('talking',state==='speaking'))});
-use("dictation").then(d=>{dict=d;if(!d)return;if(tab==='ask'&&!brk)render();
- d.onPartial(({text})=>{const q=$('#q');if(q)q.value=base+text});
- d.onFinal(({text})=>{base+=text+' ';const q=$('#q');if(q)q.value=base});
+function cancelSpeech(){
+ if(dict&&dict.cancel)dict.cancel();
+ else if(dict&&listening)dict.stop().catch(()=>{});
+ listening=false;wasOn=false;base='';
+}
+function browserMic(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition||!window.isSecureContext)return null;
+ let current=null;
+ function status(active,hint){
+  listening=active;
+  const m=$('#mic');
+  if(m){m.classList.toggle('on',active);m.textContent=active?u('done'):u('talk')}
+  if($('#speechHint'))$('#speechHint').textContent=hint;
+ }
+ return {
+  async start(){
+   if(!allowMic||!running||current)return;
+   if(tts)tts.stop();
+   try{
+    const rec=new Recognition();current=rec;
+    rec.lang=lang==='es'?'es-US':'en-US';rec.interimResults=false;
+    let received=false;
+    rec.onresult=e=>{
+     if(current!==rec||!running||!allowMic||!$('#q'))return;
+     $('#q').value=e.results[0][0].transcript.slice(0,300);received=true;
+    };
+    rec.onerror=rec.onend=()=>{if(current===rec){current=null;status(false,u(received?'review':'micError'))}};
+    status(true,'');rec.start();
+   }catch{current=null;status(false,u('micError'))}
+  },
+  async stop(){if(current)current.stop()},
+  cancel(){const old=current;current=null;if(old){old.abort();status(false,'')}}
+ };
+}
+use("dictation").then(d=>{
+ dict=d||browserMic();
+ if(!dict)return;
+ if(tab==='ask'&&!brk)render();
+ if(!d)return;
+ d.onPartial(({text})=>{const q=$('#q');if(q&&listening&&allowMic)q.value=text.slice(0,300)});
+ d.onFinal(({text})=>{const q=$('#q');if(q&&running&&allowMic)q.value=text.slice(0,300)});
  d.onState(({state})=>{listening=state==='listening';const m=$('#mic');if(m){m.classList.toggle('on',listening);m.textContent=listening?u('done'):u('talk')}
-  if(wasOn&&!listening){const q=$('#q');const v=q?q.value.trim():'';if(v)ask(v)}wasOn=listening});
+  if(!listening&&$('#speechHint'))$('#speechHint').textContent=u('review')});
 });
 
 /* ---------- keep language and settings across a republish ---------- */
@@ -757,7 +908,7 @@ setText();
 const hot=window.claude&&window.claude.hot;
 function boot(d){
  d=d||{};
- if(d.mins){mins=d.mins;document.querySelectorAll('#mins button').forEach(x=>x.classList.toggle('on',+x.dataset.m===mins))}
+ if([5,10,15,20].includes(d.mins))mins=d.mins;
  age=[3,4,5].includes(d.age)?d.age:0;
  try{const c=localStorage.getItem('bitty-color');if(c&&COLORS.some(x=>x[0]===c))shell=c}catch(e){}
  if(d.tab&&V[d.tab])tab=d.tab;
