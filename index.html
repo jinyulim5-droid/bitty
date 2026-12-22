@@ -766,7 +766,7 @@ function startSession(){
 
 /* ---------- capabilities ---------- */
 // Set this to the HTTPS server origin before publishing to GitHub Pages.
-const publicServer='';
+const publicServer='https://bitty-classroom.onrender.com';
 const apiBase=location.hostname==='jinyulim5-droid.github.io'?publicServer:'';
 let checking=true, failed=false, locked=false, token='', accessError=null;
 try{token=sessionStorage.getItem('bitty-demo')||''}catch{}
