@@ -16,6 +16,8 @@ This web version uses built-in answers. Live AI answers need the steps in "Run i
 | Alive or not? | How to tell living things from machines |
 | Teach Bitty | Computers learn from examples that people show them |
 | Catch the mistake | Computers can sound sure and still be wrong, so check with a grown-up |
+| Feeling faces | Practice naming emotions and asking someone how they feel |
+| Talk, read, play | Families share a story in their home language and act it out together |
 | Friend problems | Four steps: calm down, say how you feel, think of ideas, try one |
 | Tech choices | When to use technology, when to stop, and when to ask a grown-up |
 
@@ -23,11 +25,11 @@ Everything is available in English and Spanish.
 
 ## How Bitty keeps people first
 
-- A grown-up starts each session and chooses 5, 10, or 15 minutes. Bitty says goodbye when time is up.
+- A grown-up answers a short arithmetic question and selects 5, 10, 15 or 20 minutes. This discourages preschoolers from changing settings but cannot verify age or ongoing supervision. Bitty says goodbye when time is up.
 - After every four questions, Bitty pauses so children can talk with a friend.
 - Bitty says it is a computer and never claims to be a friend.
-- Bitty never asks for names or contact details, and this app does not save chats.
-- If a child says something worrying, Bitty tells them to talk to their teacher and shows the teacher an alert.
+- Bitty clears the on-screen conversation at session end. Stop and play ends the timer early and suggests an activity away from the screen.
+- When Bitty detects a worrying message, Bitty tells them to talk to their teacher and shows the teacher an alert.
 
 ## Run it on your computer
 
@@ -42,7 +44,7 @@ You need Python 3.10 or later. An API key is optional: without one, every activi
 5. Start the server: `python server.py`
 6. Open http://localhost:5000
 
-Stop the server with Ctrl+C. Bitty speaks with your browser's own voice. The Talk button works only in the claude.ai version.
+Stop the server with Ctrl+C. Bitty speaks with your browser's own voice. A grown-up can enable Talk on supported browsers over HTTPS or localhost. Speech recognition may send audio to a browser service. Review the transcript before pressing Ask. Typing and preset questions remain available.
 
 ## Publish live chat
 
@@ -72,5 +74,5 @@ Run offline tests with `python -m unittest test_chat`.
 ## Safety notes
 
 - Never put the API key in `index.html` or commit `.env` to GitHub.
-- With live answers on, questions and up to six prior messages are sent to OpenRouter and its model provider, or directly to Anthropic if configured to get a reply. A grown-up should make sure children don't share personal information.
+- With live answers on, only the current question and lesson settings are sent to OpenRouter and its model provider, or directly to Anthropic if configured to get a reply. External providers may retain data. Local filters mask some private or concerning phrases before sending but can miss others. Use fictional prompts with an adult.
 - AI answers can be wrong. Keep a grown-up with the children the whole time, and test Bitty before using it in a classroom.
